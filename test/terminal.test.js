@@ -722,11 +722,13 @@ test('changelog renders versions, sections, and items', async () => {
 test('the changelog records list playback and single-song changes', () => {
     const changelog = fs.readFileSync(path.join(root, 'changelog.md'), 'utf8');
     const top = changelog.split(/^## /m)[1];
-    assert.match(top, /^2\.9\.0 - 2026-10-04/);
-    assert.match(top, /command name/);
-    assert.match(top, /snooker icon/);
-    assert.match(top, /next buttons/);
-    assert.match(top, /close button/);
+    assert.match(top, /^2\.10\.0 - 2026-12-30/);
+    assert.match(top, /command wheel/);
+    assert.match(changelog, /2\.9\.0 - 2026-10-04/);
+    assert.match(changelog, /command name/);
+    assert.match(changelog, /snooker icon/);
+    assert.match(changelog, /next buttons/);
+    assert.match(changelog, /close button/);
     assert.match(changelog, /nothing typed/);
     assert.match(changelog, /music note/);
     assert.match(changelog, /Loading Spotify/);
@@ -1897,5 +1899,35 @@ test('the close button closes the tab the same way exit does', async () => {
         assert.deepEqual(calls, ['close']);
         assert.equal(page.window.location.href, before);
         assert.equal(before.includes('about:blank'), false);
+    });
+});
+
+test('the phone opens on the command wheel and typing brings the keys back', async () => {
+    await withPage({}, async (page) => {
+        usePhone(page);
+        page.window.installMobileInput();
+        const panel = page.document.getElementById('mobile-keyboard');
+        assert.equal(panel.dataset.mode, 'commands');
+        assert.equal(panel.querySelector('.mobile-command-center').dataset.command, 'music');
+        const around = [...panel.querySelectorAll('.mobile-command')].map((button) => button.dataset.command);
+        assert.equal(around.length, 18);
+        assert.ok(around.includes('login'));
+        assert.ok(around.includes('music song'));
+
+        panel.querySelector('.mobile-command[data-command="login"]').click();
+        await delay(30);
+        assert.equal(panel.dataset.mode, 'keys');
+        page.document.querySelector('#mobile-keyboard button[data-key="a"]').click();
+        assert.equal(page.document.getElementById('input').value, '•');
+        page.document.querySelector('#mobile-keyboard button[data-key="enter"]').click();
+        await delay(30);
+        assert.equal(panel.dataset.mode, 'commands');
+
+        panel.querySelector('.mobile-command[data-command="music song"]').click();
+        await delay(30);
+        assert.equal(panel.dataset.mode, 'keys');
+        assert.equal(page.document.getElementById('input').value, 'music ');
+        page.document.querySelector('#mobile-keyboard button[data-key="commands"]').click();
+        assert.equal(panel.dataset.mode, 'commands');
     });
 });

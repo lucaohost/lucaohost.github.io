@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.10.0 - 2026-12-30
+
+### Changed
+- On a phone, the terminal opens with an iPod-style command wheel instead of the letter keyboard. `music` is the big button in the center and every other `help` command sits around it.
+- On a phone, tapping `login` or `music song` brings the letter keyboard back just for typing, and the wheel returns after Enter.
+
 ## 2.9.0 - 2026-10-04
 
 ### Added

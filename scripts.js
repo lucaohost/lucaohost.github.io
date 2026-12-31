@@ -4,6 +4,19 @@ function isMobileCli() {
     return window.matchMedia('(max-width: 768px)').matches;
 }
 
+function setMobilePanelMode(mode) {
+    const keyboard = document.getElementById('mobile-keyboard');
+    if (keyboard) keyboard.dataset.mode = mode;
+}
+
+function showMobileCommands() {
+    setMobilePanelMode('commands');
+}
+
+function showMobileKeys() {
+    setMobilePanelMode('keys');
+}
+
 function readCommand() {
     if (!inputField) return '';
     if (inputField.tagName === 'INPUT') return inputField.value || '';
@@ -181,6 +194,7 @@ const commands = {
         if (typeof SiteSession !== 'undefined' && SiteSession.isOperator()) return 'Already signed in.';
         awaitingPassword = true;
         passwordDraft = '';
+        if (isMobileCli()) showMobileKeys();
         const address = typeof SiteSession !== 'undefined'
             ? SiteSession.emailFor(SiteSession.OPERATOR)
             : 'lucas@lucaohost.app';
@@ -727,6 +741,7 @@ function notePasswordEdit() {
 
 function submitTerminalPassword(secret) {
     awaitingPassword = false;
+    if (isMobileCli()) showMobileCommands();
     passwordDraft = '';
     clearCommand();
     if (!secret) {
@@ -792,6 +807,7 @@ function onEnter(event) {
         }
         const input = readCommand().trim();
         clearCommand();
+        if (isMobileCli()) showMobileCommands();
         if (typeof SiteSession !== 'undefined' && SiteSession.whenReady && !SiteSession.settled()) {
             SiteSession.whenReady().then(function () {
                 syncTerminalIdentity();
@@ -1076,6 +1092,7 @@ function bindMobileKeyboard() {
     let repeatTimer = 0;
     let pressedButton = null;
     let sawPointer = false;
+    let lastPressedButton = null;
 
     function setShift(on) {
         shiftOn = on;
@@ -1130,6 +1147,16 @@ function bindMobileKeyboard() {
         if (!isMobileCli() || inputField.tagName !== 'INPUT') return;
         const key = keyButton.dataset.key;
         if (key !== 'back') stopRepeat();
+        if (key === 'commands') {
+            if (awaitingPassword) {
+                awaitingPassword = false;
+                passwordDraft = '';
+                clearCommand();
+                appendOutput('Login cancelled.');
+            }
+            showMobileCommands();
+            return;
+        }
         if (key === 'shift') {
             setShift(!shiftOn);
             return;
@@ -1180,6 +1207,7 @@ function bindMobileKeyboard() {
     }
 
     function pressKey(keyButton, allowRepeat) {
+        lastPressedButton = keyButton;
         clearTimeout(releaseTimer);
         if (pressedButton && pressedButton !== keyButton) pressedButton.classList.remove('is-pressed');
         pressedButton = keyButton;
@@ -1188,8 +1216,27 @@ function bindMobileKeyboard() {
         typeKey(keyButton, allowRepeat);
     }
 
+    function pressCommand(commandButton) {
+        if (commandInputLocked || awaitingPassword) return;
+        lastPressedButton = commandButton;
+        keyboardTap();
+        commandButton.classList.add('is-pressed');
+        setTimeout(() => commandButton.classList.remove('is-pressed'), 180);
+        runListedCommand(commandButton.getAttribute('data-command'));
+    }
+
     keyboard.addEventListener('pointerdown', (event) => {
         if (!isMobileCli() || event.button > 0) return;
+        const commandButton = event.target.closest ? event.target.closest('[data-command]') : null;
+        if (commandButton && keyboard.contains(commandButton)) {
+            event.preventDefault();
+            sawPointer = true;
+            const now = Date.now();
+            if (now - lastPointerInput < 30) return;
+            lastPointerInput = now;
+            pressCommand(commandButton);
+            return;
+        }
         const keyButton = resolveKey(event.clientX, event.clientY);
         if (!keyButton) return;
         event.preventDefault();
@@ -1212,6 +1259,12 @@ function bindMobileKeyboard() {
         if (!isMobileCli()) return;
         event.preventDefault();
         if (Date.now() - lastPointerInput < 30) return;
+        const commandButton = event.target.closest ? event.target.closest('[data-command]') : null;
+        if (commandButton && keyboard.contains(commandButton)) {
+            lastPointerInput = Date.now();
+            pressCommand(commandButton);
+            return;
+        }
         const touch = event.changedTouches[0];
         if (!touch) return;
         const keyButton = resolveKey(touch.clientX, touch.clientY);
@@ -1221,7 +1274,15 @@ function bindMobileKeyboard() {
     }, { passive: false });
 
     keyboard.addEventListener('click', (event) => {
-        if (sawPointer || Date.now() - lastPointerInput < 700) return;
+        const clicked = event.target.closest ? event.target.closest('[data-command], [data-key]') : null;
+        if (sawPointer && clicked === lastPressedButton) return;
+        if (clicked && clicked === lastPressedButton && Date.now() - lastPointerInput < 700) return;
+        const commandButton = event.target.closest('[data-command]');
+        if (commandButton) {
+            lastPointerInput = Date.now();
+            pressCommand(commandButton);
+            return;
+        }
         const keyButton = event.target.closest('[data-key]');
         if (!keyButton) return;
         lastPointerInput = Date.now();
@@ -1397,6 +1458,7 @@ function runListedCommand(name) {
     pushHistory(command);
     if (command === 'music song') {
         setCommandText('music ');
+        if (isMobileCli()) showMobileKeys();
         settleListedCommand();
         return;
     }
