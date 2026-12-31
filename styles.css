@@ -1217,6 +1217,21 @@ body.is-commandLocked .mobile-keyboard {
         line-height: 1;
         vertical-align: baseline;
     }
+    .shareButton {
+        background: rgba(20, 70, 130, .38);
+        border: 1px solid rgba(125, 190, 255, .45);
+        border-left: 3px solid #8fe3ff;
+        border-radius: 10px;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.22);
+    }
+    .shareButton:hover,
+    .shareButton:focus-visible,
+    .shareButton:active {
+        background: rgba(29, 95, 168, .55);
+    }
+    .shareIcon { color: #8fe3ff; }
+    .shareTitle { color: #ffffff; }
+    .shareUrl { color: #c7e6ff; }
     .helpGrid { gap: 5px; margin: 8px 0; }
     .helpItem { padding: 6px 8px; }
     .helpDesc { font-size: 11px; }

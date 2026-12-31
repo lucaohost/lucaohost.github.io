@@ -732,9 +732,11 @@ test('changelog renders versions, sections, and items', async () => {
 test('the changelog records list playback and single-song changes', () => {
     const changelog = fs.readFileSync(path.join(root, 'changelog.md'), 'utf8');
     const top = changelog.split(/^## /m)[1];
-    assert.match(top, /^2\.11\.2 - 2026-12-30/);
-    assert.match(top, /bottom of the screen stays dark graphite/);
-    assert.match(top, /more commands/);
+    assert.match(top, /^2\.11\.3 - 2026-12-30/);
+    assert.match(top, /share.*blue LCD/);
+    assert.match(changelog, /2\.11\.2 - 2026-12-30/);
+    assert.match(changelog, /bottom of the screen stays dark graphite/);
+    assert.match(changelog, /more commands/);
     assert.match(changelog, /2\.11\.1 - 2026-12-30/);
     assert.match(changelog, /click wheel/);
     assert.match(changelog, /2\.9\.0 - 2026-10-04/);
@@ -1781,6 +1783,11 @@ test('install asks the browser to add the site, and explains it on an iPhone', a
         page.document.querySelector('.term-install').click();
         await delay(20);
         assert.match(output(page).textContent, /Add to Home Screen/);
+        output(page).replaceChildren();
+        usePhone(page);
+        await runCommand(page, 'install');
+        assert.match(output(page).textContent, /Automatic install is desktop only\. On mobile: Share, then Add to Home Screen\./);
+        assert.equal(prompted, 1);
     });
 });
 
@@ -1924,6 +1931,8 @@ test('the close button closes the tab the same way exit does', async () => {
         assert.deepEqual(calls, ['close']);
         assert.equal(page.window.location.href, before);
         assert.equal(before.includes('about:blank'), false);
+        await delay(400);
+        assert.match(output(page).textContent, /browser would not let this tab close itself\. Close it manually\./);
     });
 });
 
@@ -1952,6 +1961,7 @@ test('the phone opens on the command wheel and typing brings the keys back', asy
         assert.match(css, /html \{[^}]*background: #262b32/);
         assert.match(css, /\.mobile-wheel-more \{[^}]*background-clip: border-box/);
         assert.match(css, /\.mobile-keyboard \{[^}]*height: calc\(var\(--wheel\) \+ 82px/);
+        assert.match(css, /\.shareButton \{[^}]*border-left: 3px solid #8fe3ff/);
         const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
         assert.match(html, /name="color-scheme" content="dark"/);
         assert.match(html, /name="theme-color" content="#262b32"/);

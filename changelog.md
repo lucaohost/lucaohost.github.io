@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.11.3 - 2026-12-30
+
+### Changed
+- On a phone, the `share` card matches the blue LCD screen and silver frame instead of the desktop green.
+- On a phone, `install` says plainly that automatic install is desktop only and shows the mobile path.
+- `exit` now says so when the browser will not let the tab close itself, instead of doing nothing.
+
 ## 2.11.2 - 2026-12-30
 
 ### Fixed

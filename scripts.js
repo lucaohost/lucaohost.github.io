@@ -330,7 +330,13 @@ document.addEventListener('click', function(event) {
 
 
 function closeBrowserTab() {
+    try { window.open('', '_self'); } catch (error) {}
     window.close();
+    setTimeout(function () {
+        if (!document.hidden) {
+            appendOutput('The browser would not let this tab close itself. Close it manually.');
+        }
+    }, 350);
 }
 
 async function processCommand(input) {
@@ -934,6 +940,12 @@ window.addEventListener('beforeinstallprompt', function (event) {
 function installSite() {
     const standalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
     if (standalone || window.navigator.standalone) return 'This site is already on your home screen.';
+    if (isMobileCli()) {
+        if (/iphone|ipad|ipod/i.test(navigator.userAgent || '')) {
+            return 'Automatic install is desktop only. On mobile: Share, then Add to Home Screen.';
+        }
+        return 'Automatic install is desktop only. On mobile: browser menu, then Install app or Add to Home Screen.';
+    }
     if (deferredInstall && typeof deferredInstall.prompt === 'function') {
         const pending = deferredInstall;
         deferredInstall = null;
