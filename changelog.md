@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.10.1 - 2026-12-30
+
+### Fixed
+- On a phone, the command wheel is two clean rings around `music`, with every command label fully readable and no dark disc behind it.
+- On a phone, `music song` says what to type, keeps the `music ` prefix while typing, and waits for a song name instead of playing a random song on an empty Enter.
+- On a phone, the `rick` GIF is smaller, so the message and the GIF fit on the screen together.
+
 ## 2.10.0 - 2026-12-30
 
 ### Changed

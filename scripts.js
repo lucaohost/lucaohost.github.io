@@ -17,6 +17,8 @@ function showMobileKeys() {
     setMobilePanelMode('keys');
 }
 
+var awaitingSongName = false;
+
 function readCommand() {
     if (!inputField) return '';
     if (inputField.tagName === 'INPUT') return inputField.value || '';
@@ -221,7 +223,7 @@ const commands = {
         if (rickCounter > 1) {
             htmlRick += `<p style='text-align: justify;'>A true fan! You've been Rickrolling ${rickCounter} times.</p>`;
         }
-        htmlRick += "<img src='images/rick-roll-rick-rolled.gif' alt='Rick Roll' style='display: block; width: 100%; max-width: 640px; aspect-ratio: 1 / 1; height: auto; margin-top: 10px; margin-bottom: 10px; border-radius:12px;'><br>";
+        htmlRick += "<img class='rickGif' src='images/rick-roll-rick-rolled.gif' alt='Rick Roll'><br>";
         htmlRick += '<audio src="images/rick-song.mp3" autoplay controls style="width: 100%; max-width: 290px; height: 25px; margin-top: 10px; margin-bottom: 10px; border-radius: 8px;" preload="none"></audio>';
         return htmlRick;
     },
@@ -805,7 +807,17 @@ function onEnter(event) {
             submitTerminalPassword(secret);
             return;
         }
-        const input = readCommand().trim();
+        let input = readCommand().trim();
+        if (awaitingSongName) {
+            const songName = input.replace(/^music\s*/i, '').trim();
+            if (!songName) {
+                appendOutput('Type the song name first. Example: music Never Gonna Give You Up');
+                setCommandText('music ');
+                return;
+            }
+            awaitingSongName = false;
+            input = 'music ' + songName;
+        }
         clearCommand();
         if (isMobileCli()) showMobileCommands();
         if (typeof SiteSession !== 'undefined' && SiteSession.whenReady && !SiteSession.settled()) {
@@ -867,6 +879,7 @@ function insertTerminalChar(char) {
 
 function deleteTerminalChar() {
     if (!inputField) return;
+    if (awaitingSongName && readCommand().length <= 6) return;
     if (inputField.tagName === 'INPUT') {
         inputField.value = inputField.value.slice(0, -1);
     } else {
@@ -1128,7 +1141,7 @@ function bindMobileKeyboard() {
         stopRepeat();
         let delay = 70;
         const tick = () => {
-            if (inputField.tagName !== 'INPUT' || !inputField.value) {
+            if (inputField.tagName !== 'INPUT' || !inputField.value || (awaitingSongName && inputField.value.length <= 6)) {
                 stopRepeat();
                 return;
             }
@@ -1154,6 +1167,11 @@ function bindMobileKeyboard() {
                 clearCommand();
                 appendOutput('Login cancelled.');
             }
+            if (awaitingSongName) {
+                awaitingSongName = false;
+                clearCommand();
+                appendOutput('Music search cancelled.');
+            }
             showMobileCommands();
             return;
         }
@@ -1162,6 +1180,7 @@ function bindMobileKeyboard() {
             return;
         }
         if (key === 'back') {
+            if (awaitingSongName && inputField.value.length <= 6) return;
             if (inputField.value) {
                 inputField.value = inputField.value.slice(0, -1);
                 syncMobileInputWidth();
@@ -1457,11 +1476,14 @@ function runListedCommand(name) {
     appendOutput(commandPromptHtml() + ' ' + escapeHtml(command));
     pushHistory(command);
     if (command === 'music song') {
+        awaitingSongName = true;
         setCommandText('music ');
+        appendOutput('Type the song name, then press Enter. Example: music Never Gonna Give You Up');
         if (isMobileCli()) showMobileKeys();
         settleListedCommand();
         return;
     }
+    awaitingSongName = false;
     clearCommand();
     settleListedCommand();
     processCommand(command);
