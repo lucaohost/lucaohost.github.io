@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.15.7 - 2026-12-31
+
+### Changed
+- On a phone, the corners of the MP4 body are now rounded, including the shoulders where the screen half meets the click wheel half.
+- The previous, next and play and pause icons on the click wheel are now twice as large.
+
 ## 2.15.6 - 2026-12-31
 
 ### Changed

@@ -743,8 +743,10 @@ test('changelog renders versions, sections, and items', async () => {
 test('the changelog records list playback and single-song changes', () => {
     const changelog = fs.readFileSync(path.join(root, 'changelog.md'), 'utf8');
     const top = changelog.split(/^## /m)[1];
-    assert.match(top, /^2\.15\.6 - 2026-12-31/);
-    assert.match(top, /dark gray edge under the silver frame/);
+    assert.match(top, /^2\.15\.7 - 2026-12-31/);
+    assert.match(top, /corners of the MP4 body are now rounded/);
+    assert.match(top, /twice as large/);
+    assert.match(changelog, /dark gray edge under the silver frame/);
     assert.match(changelog, /changelog.*nicely formatted.*same highlight/);
     assert.match(changelog, /Incorrect password.*same highlight/);
     assert.match(changelog, /tgif.*countdown.*inside the same blue highlight/);
@@ -2029,15 +2031,17 @@ test('the phone opens on the command wheel and typing brings the keys back', asy
         assert.match(css, /\.mobile-command-wheel \{[^}]*border-radius: 50%/);
         assert.match(css, /\.mobile-command-wheel \{[^}]*background: radial-gradient\(circle at 50% 38%, #ffffff/);
         assert.match(css, /\.mobile-command-wheel::before \{[^}]*box-shadow: inset/);
-        assert.match(css, /\.mp4-icon \{[^}]*width: calc\(var\(--wheel\) \* \.245\)/);
-        assert.match(css, /\.mp4-play-icon \{[^}]*width: calc\(var\(--wheel\) \* \.329\)/);
+        assert.match(css, /\.mp4-icon \{[^}]*width: calc\(var\(--wheel\) \* \.49\)/);
+        assert.match(css, /\.mp4-play-icon \{[^}]*width: calc\(var\(--wheel\) \* \.658\)/);
         assert.match(css, /\.mp4-control \{[^}]*font-weight: 600/);
         assert.match(css, /\.output img\.rickGif \{[^}]*width: min\(52vw, 190px\)/);
         assert.match(css, /\.output a \{[^}]*color: #bfe9ff/);
         assert.match(css, /data-command="changelog"[^}]*font-size: calc\(var\(--wheel\) \* \.040\)/s);
         assert.match(css, /\.output img\.kaliPhoto \{[^}]*width: 110px/);
         assert.match(css, /:root \{[^}]*color-scheme: dark/);
-        assert.match(css, /html \{[^}]*background: #262b32/);
+        assert.match(css, /html \{[^}]*background: #0e1013/);
+        assert.match(css, /body \{[^}]*border-radius: 44px;/s);
+        assert.match(css, /\.mobile-keyboard \{[^}]*border-radius: 44px 44px 0 0;/s);
         assert.doesNotMatch(css, /mobile-wheel-more/);
         assert.match(css, /--wheel: min\(84vw, 46dvh, 360px\)/);
         assert.match(css, /\.mobile-command-wheel \{[^}]*flex: 0 0 auto;[^}]*margin: auto;/s);
