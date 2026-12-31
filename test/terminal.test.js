@@ -656,7 +656,11 @@ test('the site icon is a small vector MP4 click wheel', () => {
     assert.match(html, /images\/favicon\.svg/);
     assert.match(svg, /<svg[\s\S]*viewBox="0 0 64 64"/);
     assert.match(svg, /#22d3ee/);
-    assert.match(svg, /#4ade80/);
+    assert.equal(svg.includes('#4ade80'), false);
+    assert.match(svg, /scale\(\.7\)/);
+    assert.match(svg, /<rect x="28\.5"/);
+    assert.match(svg, /M14\.8 28\.6/);
+    assert.match(svg, /M49\.2 28\.6/);
     assert.match(svg, /<circle /);
     assert.equal(svg.includes('<image'), false);
     assert.ok(Buffer.byteLength(svg) < 1200);
@@ -738,8 +742,9 @@ test('changelog renders versions, sections, and items', async () => {
 test('the changelog records list playback and single-song changes', () => {
     const changelog = fs.readFileSync(path.join(root, 'changelog.md'), 'utf8');
     const top = changelog.split(/^## /m)[1];
-    assert.match(top, /^2\.15\.1 - 2026-12-31/);
-    assert.match(top, /MP4 click wheel/);
+    assert.match(top, /^2\.15\.2 - 2026-12-31/);
+    assert.match(top, /no longer has the green terminal cursor/);
+    assert.match(changelog, /MP4 click wheel/);
     assert.match(changelog, /quadrant divisions/);
     assert.match(changelog, /dragging a finger around the outer ring/);
     assert.match(changelog, /more commands.*gone/);

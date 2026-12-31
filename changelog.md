@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.15.2 - 2026-12-31
+
+### Changed
+- The site icon no longer has the green terminal cursor. Its play and pause symbol is about 30% smaller, with small rounded rectangles at the top and bottom of the click wheel and left and right arrows on the sides.
+
 ## 2.15.1 - 2026-12-31
 
 ### Changed
