@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.15.1 - 2026-12-31
+
+### Changed
+- The site icon is now a white MP4 click wheel on a blue screen, with play and pause in the center and a green terminal cursor underneath. The browser tab, home screen and installed app icons all use the new artwork.
+
 ## 2.15.0 - 2026-12-31
 
 ### Added

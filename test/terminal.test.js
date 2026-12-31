@@ -650,12 +650,13 @@ test('the enter key mixes a return arrow with a music note', () => {
     assert.match(css, /button\[data-key="enter"\] svg\s*\{[^}]*width:\s*26px/);
 });
 
-test('the site icon is a small vector prompt with a music note', () => {
+test('the site icon is a small vector MP4 click wheel', () => {
     const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
     const svg = fs.readFileSync(path.join(root, 'images', 'favicon.svg'), 'utf8');
     assert.match(html, /images\/favicon\.svg/);
-    assert.match(svg, /<svg[\s\S]*viewBox="0 0 32 32"/);
-    assert.match(svg, /#4CAF50/);
+    assert.match(svg, /<svg[\s\S]*viewBox="0 0 64 64"/);
+    assert.match(svg, /#22d3ee/);
+    assert.match(svg, /#4ade80/);
     assert.match(svg, /<circle /);
     assert.equal(svg.includes('<image'), false);
     assert.ok(Buffer.byteLength(svg) < 1200);
@@ -737,8 +738,9 @@ test('changelog renders versions, sections, and items', async () => {
 test('the changelog records list playback and single-song changes', () => {
     const changelog = fs.readFileSync(path.join(root, 'changelog.md'), 'utf8');
     const top = changelog.split(/^## /m)[1];
-    assert.match(top, /^2\.15\.0 - 2026-12-31/);
-    assert.match(top, /quadrant divisions/);
+    assert.match(top, /^2\.15\.1 - 2026-12-31/);
+    assert.match(top, /MP4 click wheel/);
+    assert.match(changelog, /quadrant divisions/);
     assert.match(changelog, /dragging a finger around the outer ring/);
     assert.match(changelog, /more commands.*gone/);
     assert.match(changelog, /MENU.*cycles/);
@@ -1798,7 +1800,7 @@ test('install asks the browser to add the site, and explains it on an iPhone', a
     const worker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
     assert.match(html, /manifest\.webmanifest/);
     assert.match(html, /term-install/);
-    assert.match(manifest, /icon-192\.png/);
+    assert.match(manifest, /favicon\.svg/);
     assert.match(manifest, /"display": "standalone"/);
     assert.match(worker, /addEventListener\('fetch'/);
     await withPage({}, async (page) => {

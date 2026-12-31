@@ -1,7 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="lucaohost">
-  <rect width="32" height="32" rx="8" fill="#1b1b1b"/>
-  <path d="M5.2 10.6 13.4 16 5.2 21.4" fill="none" stroke="#4CAF50" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M23.6 7.4v10.2" fill="none" stroke="#4CAF50" stroke-width="2.4" stroke-linecap="round"/>
-  <circle cx="21.1" cy="19.8" r="3.15" fill="#4CAF50"/>
-  <path d="M23.6 7.4c2.6 1.7 4.1 2.5 4.1 4.4" fill="none" stroke="#4CAF50" stroke-width="2.3" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="lucaohost">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#175cd3"/><stop offset="1" stop-color="#071436"/></linearGradient></defs>
+  <rect width="64" height="64" rx="14" fill="url(#g)"/>
+  <circle cx="32" cy="32" r="25" fill="#f8fafc" stroke="#cbd5e1"/>
+  <g fill="#94a3b8"><circle cx="32" cy="11.5" r="1.9"/><circle cx="32" cy="52.5" r="1.9"/><circle cx="11.5" cy="32" r="1.9"/><circle cx="52.5" cy="32" r="1.9"/></g>
+  <circle cx="32" cy="32" r="13.8" fill="#0f172a"/>
+  <path d="M24.4 25.6v12.8L35.4 32z" fill="#22d3ee"/>
+  <rect x="37.3" y="26.9" width="2.3" height="10.2" rx=".9" fill="#22d3ee"/>
+  <rect x="41" y="26.9" width="2.3" height="10.2" rx=".9" fill="#22d3ee"/>
+  <rect x="25.6" y="40.5" width="15" height="2" rx="1" fill="#4ade80"/>
 </svg>
