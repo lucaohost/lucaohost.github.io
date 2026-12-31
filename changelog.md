@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.11.1 - 2026-12-30
+
+### Changed
+- On a phone, the MP4 frame is metallic graphite with a blue LCD-style terminal screen and a silver click wheel, closer to the reference player.
+- On a phone, `help` takes the left spot on the first wheel page, and `help` itself is a compact two-column grid of tappable commands with short descriptions, so it fits the small screen.
+- On a phone, the `more commands` label sits above its page dots instead of on top of them.
+
 ## 2.11.0 - 2026-12-30
 
 ### Changed

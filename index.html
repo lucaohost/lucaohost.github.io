@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
-    <meta name="theme-color" content="#1b1b1b">
+    <meta name="theme-color" content="#3a4048">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="apple-mobile-web-app-title" content="lucaohost">
     <title>lucaohost</title>
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="styles.css?v=20261230-3">
+    <link rel="stylesheet" href="styles.css?v=20261230-4">
     <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="images/favicon.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="images/icon-192.png">
@@ -51,12 +51,12 @@
             <button type="button" class="mobile-command pos-top" data-command="music song" data-wheel-page="0">music song</button>
             <button type="button" class="mobile-command pos-right" data-command="list" data-wheel-page="0">list</button>
             <button type="button" class="mobile-command pos-bottom" data-command="liked" data-wheel-page="0">liked</button>
-            <button type="button" class="mobile-command pos-left" data-command="login" data-wheel-page="0">login</button>
+            <button type="button" class="mobile-command pos-left" data-command="help" data-wheel-page="0">help</button>
             <button type="button" class="mobile-command pos-top" data-command="whoami" data-wheel-page="1" hidden>whoami</button>
             <button type="button" class="mobile-command pos-right" data-command="social" data-wheel-page="1" hidden>social</button>
             <button type="button" class="mobile-command pos-bottom" data-command="rick" data-wheel-page="1" hidden>rick</button>
             <button type="button" class="mobile-command pos-left" data-command="kali" data-wheel-page="1" hidden>kali</button>
-            <button type="button" class="mobile-command pos-top" data-command="help" data-wheel-page="2" hidden>help</button>
+            <button type="button" class="mobile-command pos-top" data-command="login" data-wheel-page="2" hidden>login</button>
             <button type="button" class="mobile-command pos-right" data-command="clear" data-wheel-page="2" hidden>clear</button>
             <button type="button" class="mobile-command pos-bottom" data-command="changelog" data-wheel-page="2" hidden>changelog</button>
             <button type="button" class="mobile-command pos-left" data-command="snooker" data-wheel-page="2" hidden>snooker</button>
@@ -71,7 +71,7 @@
                 <span>music</span>
             </button>
         </div>
-        <button type="button" class="mobile-wheel-more" data-wheel-next aria-label="More commands">more commands <span class="mobile-wheel-dots" aria-hidden="true">&#9679;&#9675;&#9675;&#9675;&#9675;</span></button>
+        <button type="button" class="mobile-wheel-more" data-wheel-next aria-label="More commands"><span class="mobile-wheel-more-label">more commands</span><span class="mobile-wheel-dots" aria-hidden="true">&#9679;&#9675;&#9675;&#9675;&#9675;</span></button>
         <div class="mobile-keyboard-keys">
         <div class="mobile-keyboard-row">
             <button type="button" data-key="q" data-letter="q">q</button>
@@ -125,7 +125,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
     <script src="session.js?v=20261001-2"></script>
     <script src="songs.js"></script>
-    <script src="scripts.js?v=20261230-3"></script>
+    <script src="scripts.js?v=20261230-4"></script>
     <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
 </body>
 </html>

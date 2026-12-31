@@ -261,8 +261,8 @@ function output(page) {
 
 function commandNames(page) {
     const names = [];
-    const cells = output(page).querySelectorAll('td');
-    for (let i = 0; i < cells.length; i += 2) names.push(cells[i].textContent.trim());
+    const cells = output(page).querySelectorAll('.helpItem .commandRun');
+    for (let i = 0; i < cells.length; i++) names.push(cells[i].textContent.trim());
     return names;
 }
 
@@ -601,13 +601,9 @@ test('another song can start while the previous one is still loading', async () 
 test('help says an empty Enter plays music', async () => {
     await withPage({}, async (page) => {
         await runCommand(page, 'help');
-        const music = [...output(page).querySelectorAll('tr')].find((row) => {
-            const cell = row.querySelector('td');
-            return cell && cell.textContent.trim() === 'music';
-        });
+        const music = output(page).querySelector('.commandRun[data-command="music"]').closest('.helpItem');
         assert.ok(music);
-        assert.match(music.textContent, /Press Enter with nothing typed to play one/);
-        assert.match(music.innerHTML, /<br>/i);
+        assert.match(music.textContent, /Empty Enter plays one/);
     });
 });
 
@@ -722,7 +718,7 @@ test('changelog renders versions, sections, and items', async () => {
 test('the changelog records list playback and single-song changes', () => {
     const changelog = fs.readFileSync(path.join(root, 'changelog.md'), 'utf8');
     const top = changelog.split(/^## /m)[1];
-    assert.match(top, /^2\.11\.0 - 2026-12-30/);
+    assert.match(top, /^2\.11\.1 - 2026-12-30/);
     assert.match(top, /click wheel/);
     assert.match(changelog, /2\.9\.0 - 2026-10-04/);
     assert.match(changelog, /command name/);
@@ -1827,9 +1823,9 @@ test('tapping a help command runs it and keeps it in the history', async () => {
     await withPage({}, async (page) => {
         await runCommand(page, 'help');
         const whoami = output(page).querySelector('.commandRun[data-command="whoami"]');
-        const row = whoami.closest('tr');
-        assert.equal(row.querySelectorAll('td')[1].querySelector('.commandRun'), null);
-        row.querySelectorAll('td')[1].click();
+        const row = whoami.closest('.helpItem');
+        assert.equal(row.querySelector('.helpDesc .commandRun'), null);
+        row.querySelector('.helpDesc').click();
         await delay(30);
         assert.equal(output(page).textContent.includes('software engineer'), false);
         whoami.click();
@@ -1886,7 +1882,7 @@ test('scrolling across a help command does not run it', async () => {
         whoami.dispatchEvent(touchEvent(page, 'touchend', 14, 13));
         whoami.click();
         await delay(30);
-        assert.equal(output(page).querySelectorAll('p').length, 1);
+        assert.equal(output(page).querySelectorAll('p').length, 2);
     });
 });
 
@@ -1914,11 +1910,11 @@ test('the phone opens on the command wheel and typing brings the keys back', asy
         assert.ok(around.includes('login'));
         assert.ok(around.includes('music song'));
         const visible = () => [...panel.querySelectorAll('.mobile-command:not([hidden])')].map((button) => button.dataset.command);
-        assert.deepEqual(visible(), ['music song', 'list', 'liked', 'login']);
+        assert.deepEqual(visible(), ['music song', 'list', 'liked', 'help']);
         panel.querySelector('[data-wheel-next]').click();
         assert.deepEqual(visible(), ['whoami', 'social', 'rick', 'kali']);
         for (let i = 0; i < 4; i++) panel.querySelector('[data-wheel-next]').click();
-        assert.deepEqual(visible(), ['music song', 'list', 'liked', 'login']);
+        assert.deepEqual(visible(), ['music song', 'list', 'liked', 'help']);
         const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
         assert.match(css, /\.mobile-command-wheel \{[^}]*border-radius: 50%/);
         assert.match(css, /\.output img\.rickGif \{[^}]*width: min\(60vw, 230px\)/);

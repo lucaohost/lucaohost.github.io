@@ -145,25 +145,25 @@ const commands = {
     help: function() {
         const items = [
             "Commands", "Description",
-            'whoami', "Information about me.", 
-            'lucaohost', "Explains my username.",
+            'whoami', "About me.", 
+            'lucaohost', "My username.",
             'social', "Social networks.",
             'share', "Share this site.",
-            'install', "Add this site to your home screen.",
-            'music', "Random Liked Song.<br>Press Enter with nothing typed to play one.",
-            'music song', "Play a Spotify song by name.",
-            'list', "Randomized songs. Play from the list.",
-            'liked', "100 newest liked songs, one after another.",
-            'changelog', "Updates and dates.",
+            'install', "Add to home screen.",
+            'music', "Random liked song. Empty Enter plays one.",
+            'music song', "Song by name.",
+            'list', "Randomized songs.",
+            'liked', "100 newest liked.",
+            'changelog', "Site updates.",
             'rick', "Type and find out.",
             'tgif', "Thank God It's Friday!",
-            'kali', "Kali Linux photo.",
-            'snooker', "Snooker Scoreboard.",
-            'help', "Show all Commands.",
-            'login', "Sign in as Lucas.",
-            'logout', "End the session.",
-            'clear', "Clear the Terminal.",
-            'exit', "Close the Terminal."
+            'kali', "Kali photo.",
+            'snooker', "Scoreboard.",
+            'help', "All commands.",
+            'login', "Sign in.",
+            'logout', "Sign out.",
+            'clear', "Clear screen.",
+            'exit', "Close terminal."
         ];
         return buildCommandTable(items);
     },
@@ -1410,29 +1410,13 @@ function buildSocialTable(items, cols = 2) {
 }
 
 function buildCommandTable(items, cols = 2) {
-    const rows = Math.ceil(items.length / cols);
-    let table = `\n<table style="border-collapse: collapse;"><thead><tr>`;
-    for (let i = 0; i < cols; i++) {
-        table += `<th style="border: 2px solid #4CAF50; padding: 5px; text-align: center; background-color: #333; color: #4CAF50;">${items[i]}</th>`;
-    }
-    table += `</tr></thead><tbody>`;
-    items = items.slice(cols); // Remove header items from the array
-    for (let i = 0; i < rows - 1; i++) {
-        table += '<tr>';
-        const rowItems = items.slice(i * cols, (i + 1) * cols);
-        while (rowItems.length < cols) {
-            rowItems.push('-'); // Fill the table if necessary
-        }
-        rowItems.forEach(function (item, index) {
-            const content = index === 0 && item !== '-' ? commandRunButton(item) : item;
-            table += `
-                <td style="border: 2px solid black; padding: 3px; padding-left: 10px; text-align: left; color: white;">${content}</td>`;
-        });
-        table += '</tr>';
-    }
-    table += '</tbody></table>\n';
-
-    return table;
+    const pairs = [];
+    for (let i = cols; i + 1 < items.length; i += cols) pairs.push([items[i], items[i + 1]]);
+    return '<div class="helpGrid"><p class="helpHint">Tap a command to run it.</p>' +
+        pairs.map(function (pair) {
+            return '<div class="helpItem">' + commandRunButton(pair[0]) +
+                '<span class="helpDesc">' + pair[1] + '</span></div>';
+        }).join('') + '</div>';
 }
 
 var LIKED_PLAYLIST_ID = '2kO4SQsSzH2wYMkNB9lVEC';
