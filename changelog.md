@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.15.6 - 2026-12-31
+
+### Changed
+- On a phone, the screen now has the same spacing below it as on the sides, with a thin dark gray edge under the silver frame separating it from the lower half of the MP4.
+
 ## 2.15.5 - 2026-12-31
 
 ### Changed

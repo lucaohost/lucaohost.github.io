@@ -743,9 +743,10 @@ test('changelog renders versions, sections, and items', async () => {
 test('the changelog records list playback and single-song changes', () => {
     const changelog = fs.readFileSync(path.join(root, 'changelog.md'), 'utf8');
     const top = changelog.split(/^## /m)[1];
-    assert.match(top, /^2\.15\.5 - 2026-12-31/);
-    assert.match(top, /changelog.*nicely formatted.*same highlight/);
-    assert.match(top, /Incorrect password.*same highlight/);
+    assert.match(top, /^2\.15\.6 - 2026-12-31/);
+    assert.match(top, /dark gray edge under the silver frame/);
+    assert.match(changelog, /changelog.*nicely formatted.*same highlight/);
+    assert.match(changelog, /Incorrect password.*same highlight/);
     assert.match(changelog, /tgif.*countdown.*inside the same blue highlight/);
     assert.match(changelog, /only when the finger crosses into the next quadrant/);
     assert.match(changelog, /lightly highlighted/);
@@ -2040,7 +2041,8 @@ test('the phone opens on the command wheel and typing brings the keys back', asy
         assert.doesNotMatch(css, /mobile-wheel-more/);
         assert.match(css, /--wheel: min\(84vw, 46dvh, 360px\)/);
         assert.match(css, /\.mobile-command-wheel \{[^}]*flex: 0 0 auto;[^}]*margin: auto;/s);
-        assert.match(css, /\.terminal \{[^}]*margin: 16px 16px 8px;/s);
+        assert.match(css, /\.terminal \{[^}]*margin: 16px;/s);
+        assert.match(css, /0 0 0 6px #7d858f, 0 8px 0 #171b20/);
         assert.match(css, /\.mobile-keyboard \{[^}]*height: calc\(var\(--wheel\) \+ 16vw \+ env\(safe-area-inset-bottom\)\)/);
         assert.match(css, /\.mobile-keyboard-keys \{[^}]*justify-content: flex-end/);
         assert.match(css, /\.mobile-keyboard-keys button \{[^}]*height: 52px/);

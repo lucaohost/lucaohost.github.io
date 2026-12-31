@@ -810,7 +810,7 @@ body.is-commandLocked .mobile-keyboard {
         min-height: 0;
         position: relative;
         z-index: 2;
-        margin: 16px 16px 8px;
+        margin: 16px;
         border: 2px solid #3d3d3d;
         border-radius: 14px;
         box-shadow: 0 0 0 5px #0a0a0a, 0 0 0 6px #4a4a4a, inset 0 0 24px rgba(0,0,0,.55);
@@ -1166,7 +1166,7 @@ body.is-commandLocked .mobile-keyboard {
     .terminal {
         background: linear-gradient(180deg, #1d5fa8 0%, #144a8a 45%, #0d3670 100%);
         border: 2px solid #11151a;
-        box-shadow: 0 0 0 5px #2b3038, 0 0 0 6px #7d858f, inset 0 0 28px rgba(0, 20, 60, .55), inset 0 1px 0 rgba(255,255,255,.35);
+        box-shadow: 0 0 0 5px #2b3038, 0 0 0 6px #7d858f, 0 8px 0 #171b20, 0 12px 16px rgba(0,0,0,.45), inset 0 0 28px rgba(0, 20, 60, .55), inset 0 1px 0 rgba(255,255,255,.35);
         color: #eaf6ff;
     }
     .terminal-body { scrollbar-color: #7db8e8 transparent; }
