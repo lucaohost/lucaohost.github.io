@@ -1344,10 +1344,16 @@ body.is-commandLocked .mobile-keyboard {
         background: rgba(0,0,0,.05);
         color: #55585b;
     }
-    .mp4-icon {
+    /* Specificity matters here: the generic keyboard rule
+       (.mobile-keyboard button svg, 20px) outranks a bare .mp4-icon
+       class, which silently kept these icons at 20px through several
+       size bumps. These selectors must stay more specific than it. */
+    .mobile-keyboard button svg.mp4-icon {
         display: block;
+        flex: 0 0 auto;
         margin: 0 auto;
-        width: calc(var(--wheel) * .49);
+        width: calc(var(--wheel) * .19);
+        max-width: none;
         height: auto;
         fill: #55585b;
     }
@@ -1364,10 +1370,12 @@ body.is-commandLocked .mobile-keyboard {
         color: #1479c9;
         font-weight: 500;
     }
-    .mp4-play-icon {
+    .mobile-keyboard button svg.mp4-play-icon {
         display: block;
+        flex: 0 0 auto;
         margin: 0 auto;
-        width: calc(var(--wheel) * .658);
+        width: calc(var(--wheel) * .24);
+        max-width: none;
         height: auto;
         fill: #55585b;
     }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.15.9 - 2026-12-31
+
+### Fixed
+- The previous, next and play and pause icons on the click wheel are finally big. A generic keyboard icon rule was silently overriding their size and keeping them tiny.
+
 ## 2.15.8 - 2026-12-31
 
 ### Changed

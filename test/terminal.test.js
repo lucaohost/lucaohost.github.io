@@ -743,9 +743,10 @@ test('changelog renders versions, sections, and items', async () => {
 test('the changelog records list playback and single-song changes', () => {
     const changelog = fs.readFileSync(path.join(root, 'changelog.md'), 'utf8');
     const top = changelog.split(/^## /m)[1];
-    assert.match(top, /^2\.15\.8 - 2026-12-31/);
-    assert.match(top, /top and bottom outer corners of the MP4 body are square again/);
-    assert.match(top, /rounded shoulders in the middle/);
+    assert.match(top, /^2\.15\.9 - 2026-12-31/);
+    assert.match(top, /previous, next and play and pause icons on the click wheel are finally big/);
+    assert.match(changelog, /top and bottom outer corners of the MP4 body are square again/);
+    assert.match(changelog, /rounded shoulders in the middle/);
     assert.match(changelog, /corners of the MP4 body are now rounded/);
     assert.match(changelog, /twice as large/);
     assert.match(changelog, /dark gray edge under the silver frame/);
@@ -2033,8 +2034,12 @@ test('the phone opens on the command wheel and typing brings the keys back', asy
         assert.match(css, /\.mobile-command-wheel \{[^}]*border-radius: 50%/);
         assert.match(css, /\.mobile-command-wheel \{[^}]*background: radial-gradient\(circle at 50% 38%, #ffffff/);
         assert.match(css, /\.mobile-command-wheel::before \{[^}]*box-shadow: inset/);
-        assert.match(css, /\.mp4-icon \{[^}]*width: calc\(var\(--wheel\) \* \.49\)/);
-        assert.match(css, /\.mp4-play-icon \{[^}]*width: calc\(var\(--wheel\) \* \.658\)/);
+        // The icon selectors must outrank the generic keyboard rule
+        // (.mobile-keyboard button svg, 20px); a bare .mp4-icon class
+        // loses that specificity fight and the icons stay tiny.
+        assert.match(css, /\.mobile-keyboard button svg \{[^}]*width: 20px/);
+        assert.match(css, /\.mobile-keyboard button svg\.mp4-icon \{[^}]*flex: 0 0 auto;[^}]*width: calc\(var\(--wheel\) \* \.19\)/s);
+        assert.match(css, /\.mobile-keyboard button svg\.mp4-play-icon \{[^}]*flex: 0 0 auto;[^}]*width: calc\(var\(--wheel\) \* \.24\)/s);
         assert.match(css, /\.mp4-control \{[^}]*font-weight: 600/);
         assert.match(css, /\.output img\.rickGif \{[^}]*width: min\(52vw, 190px\)/);
         assert.match(css, /\.output a \{[^}]*color: #bfe9ff/);
