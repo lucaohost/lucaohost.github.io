@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.12.3 - 2026-12-31
+
+### Changed
+- While signed in, the terminal prompt and title now read `logged@bash` instead of `lucas@bash`, so it is clear at a glance that the session is signed in. Signed out, they still read `lucaohost@bash`.
+
 ## 2.12.2 - 2026-12-30
 
 ### Fixed

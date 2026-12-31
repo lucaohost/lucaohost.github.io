@@ -737,8 +737,8 @@ test('changelog renders versions, sections, and items', async () => {
 test('the changelog records list playback and single-song changes', () => {
     const changelog = fs.readFileSync(path.join(root, 'changelog.md'), 'utf8');
     const top = changelog.split(/^## /m)[1];
-    assert.match(top, /^2\.12\.2 - 2026-12-30/);
-    assert.match(top, /lighter blue/);
+    assert.match(top, /^2\.12\.3 - 2026-12-31/);
+    assert.match(top, /logged@bash/);
     assert.match(changelog, /volume bar/);
     assert.match(changelog, /natural key proportions/);
     assert.match(changelog, /previews randomized songs/);
@@ -767,7 +767,7 @@ test('the changelog records list playback and single-song changes', () => {
     assert.match(changelog, /Snooker sign-in says the password is incorrect/);
     assert.match(changelog, /no longer cuts the password short/);
     assert.match(changelog, /nothing typed/);
-    assert.match(changelog, /lucas@bash/);
+    assert.match(changelog, /logged@bash/);
     assert.match(changelog, /already playing/);
     assert.match(changelog, /closes the browser tab/);
     assert.match(changelog, /2\.5\.0 - 2026-09-30/);
@@ -1435,12 +1435,12 @@ test('a successful terminal login ends at the account name without a period', as
     });
 });
 
-test('the prompt names Lucas while that session is active', async () => {
+test('the prompt says logged while that session is active', async () => {
     await withPage({}, async (page) => {
         page.window.SiteSession.isOperator = function () { return true; };
         page.window.syncTerminalIdentity();
-        assert.match(page.document.querySelector('.input-line .path').textContent, /lucas@bash/);
-        assert.match(page.document.querySelector('.terminal-title').textContent, /lucas@bash/);
+        assert.match(page.document.querySelector('.input-line .path').textContent, /logged@bash/);
+        assert.match(page.document.querySelector('.terminal-title').textContent, /logged@bash/);
     });
 });
 
@@ -1606,13 +1606,13 @@ test('enter with nothing typed plays music for Lucas', async () => {
         pressEnter(page, '');
         await delay(40);
         const lines = [...output(page).children];
-        assert.equal(lines[0].querySelector('.path').textContent, 'lucas@bash:~$');
+        assert.equal(lines[0].querySelector('.path').textContent, 'logged@bash:~$');
         assert.match(lines[0].textContent, /music/);
         assert.ok(output(page).querySelector('.spotifyHost'));
         pressEnter(page, 'whoami');
         await delay(20);
         assert.match(output(page).textContent, /whoami/);
-        assert.match(page.document.querySelector('.input-line .path').textContent, /lucas@bash/);
+        assert.match(page.document.querySelector('.input-line .path').textContent, /logged@bash/);
         assert.ok(page.fetches.some((entry) => entry.method === 'PUT' && entry.href.includes('playedMusic/tracks/')));
         assert.equal(page.fetches.some((entry) => entry.href.includes('visitorMusic')), false);
     });
@@ -1727,8 +1727,8 @@ test('a saved Lucas session is used before music chooses a list', async () => {
         await delay(20);
         assert.ok(page.fetches.some((entry) => entry.method === 'PUT' && entry.href.includes('playedMusic/tracks/')));
         assert.equal(page.fetches.some((entry) => entry.href.includes('visitorMusic')), false);
-        assert.match(page.document.querySelector('.input-line .path').textContent, /lucas@bash/);
-        assert.match(page.document.querySelector('.terminal-title').textContent, /lucas@bash/);
+        assert.match(page.document.querySelector('.input-line .path').textContent, /logged@bash/);
+        assert.match(page.document.querySelector('.terminal-title').textContent, /logged@bash/);
     });
 });
 

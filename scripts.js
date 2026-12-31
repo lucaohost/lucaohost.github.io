@@ -797,16 +797,16 @@ function signedInTerminal() {
 }
 
 function commandPromptHtml() {
-    return '<span class="path">' + (signedInTerminal() ? 'lucas@bash:~$' : 'lucaohost@bash:~$') + '</span>';
+    return '<span class="path">' + (signedInTerminal() ? 'logged@bash:~$' : 'lucaohost@bash:~$') + '</span>';
 }
 
 function syncTerminalIdentity() {
     if (typeof rememberMusicStore === 'function') rememberMusicStore();
     var signed = signedInTerminal();
     var prompt = document.querySelector('.input-line .path');
-    if (prompt) prompt.textContent = (signed ? 'lucas@bash:~$' : 'lucaohost@bash:~$') + '\u00a0';
+    if (prompt) prompt.textContent = (signed ? 'logged@bash:~$' : 'lucaohost@bash:~$') + '\u00a0';
     var title = document.querySelector('.terminal-title');
-    if (title) title.textContent = signed ? 'lucas@bash: ~' : 'lucaohost@bash: ~';
+    if (title) title.textContent = signed ? 'logged@bash: ~' : 'lucaohost@bash: ~';
 }
 
 if (typeof SiteSession !== 'undefined') {
