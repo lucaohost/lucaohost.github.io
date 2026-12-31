@@ -1538,10 +1538,24 @@ function playHistoryTrack(uri, heading) {
     scrollCliToEnd();
 }
 
-function playPreviousMusic() {
-    if (playbackHistoryIndex <= 0) return 'No previous song yet.';
-    playbackHistoryIndex -= 1;
-    playHistoryTrack(playbackHistory[playbackHistoryIndex], 'Previous Song:');
+async function playPreviousMusic() {
+    const currentUri = playbackHistoryIndex >= 0 ? playbackHistory[playbackHistoryIndex] : '';
+    const currentId = currentUri ? trackIdFrom(currentUri) : '';
+    const state = await readPlayedMusic(false);
+    const ids = fullStack(state);
+    if (ids.length && currentId && ids[0] === currentId) ids.shift();
+    if (!ids.length) {
+        if (playbackHistoryIndex <= 0) return 'No previous song yet.';
+        playbackHistoryIndex -= 1;
+        playHistoryTrack(playbackHistory[playbackHistoryIndex], 'Previous Song:');
+        return;
+    }
+    const trackId = ids.shift();
+    state.stack = ids;
+    writeMusicJson((state.storeUrl || musicStoreUrl()) + '/stack.json', 'PUT', ids.length ? ids : ['']).catch(function () {});
+    playbackHistory = ['spotify:track:' + trackId];
+    playbackHistoryIndex = 0;
+    playHistoryTrack(playbackHistory[0], 'Previous Song:');
 }
 
 function playNextMusic() {
@@ -2743,6 +2757,7 @@ function fullStack(state) {
         seen[id] = true;
         ids.push(id);
     });
+    if (state && state.stack !== undefined) return ids;
     tracksByNewest(state).forEach(function (row) {
         if (seen[row.id]) return;
         seen[row.id] = true;
@@ -2760,7 +2775,7 @@ function pushPlayedStack(state, trackId) {
 function orderedPlayedRows(state) {
     const rows = tracksByNewest(state);
     const stack = stackList(state);
-    if (!stack.length) return rows;
+    if (state.stack === undefined && !stack.length) return rows;
     const byId = {};
     rows.forEach(function (row) { byId[row.id] = row; });
     const seen = {};
@@ -2770,7 +2785,6 @@ function orderedPlayedRows(state) {
         seen[id] = true;
         ordered.push(byId[id]);
     });
-    if (ordered.length !== rows.length) return rows;
     return ordered;
 }
 

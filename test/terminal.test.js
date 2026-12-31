@@ -213,9 +213,14 @@ function boot(options) {
                 : 'radio-' + trackId;
             return jsonResponse({ total: 1, mediaItems: [{ uri: 'spotify:playlist:' + playlistId }] });
         }
-        if (href.includes('visitorMusic')) return jsonResponse(method === 'GET' ? played : null);
+        if (href.includes('visitorMusic')) {
+            if (settings.persistStack && method === 'PUT' && href.includes('/stack.json')) played.stack = JSON.parse(request.body);
+            return jsonResponse(method === 'GET' ? played : null);
+        }
         if (href.includes('playedMusic')) {
-            return jsonResponse(method === 'GET' ? (settings.operator || { tracks: {}, cycle: {}, generation: 1 }) : null);
+            const operator = settings.operator || { tracks: {}, cycle: {}, generation: 1 };
+            if (settings.persistStack && method === 'PUT' && href.includes('/stack.json')) operator.stack = JSON.parse(request.body);
+            return jsonResponse(method === 'GET' ? operator : null);
         }
         return jsonResponse(null);
     };
@@ -732,9 +737,9 @@ test('changelog renders versions, sections, and items', async () => {
 test('the changelog records list playback and single-song changes', () => {
     const changelog = fs.readFileSync(path.join(root, 'changelog.md'), 'utf8');
     const top = changelog.split(/^## /m)[1];
-    assert.match(top, /^2\.12\.0 - 2026-12-30/);
+    assert.match(top, /^2\.12\.1 - 2026-12-30/);
     assert.match(top, /MP4 reference/);
-    assert.match(top, /volume bar/);
+    assert.match(changelog, /volume bar/);
     assert.match(changelog, /natural key proportions/);
     assert.match(changelog, /previews randomized songs/);
     assert.match(changelog, /2\.11\.3 - 2026-12-30/);
@@ -1648,6 +1653,35 @@ test('list reads the stack from the top down', async () => {
     });
 });
 
+test('previous music consumes the top of the previous randomized songs stack', async () => {
+    await withPage({
+        persistStack: true,
+        catalog: tracks(['a', 'b', 'c']),
+        played: {
+            tracks: {
+                a: { name: 'Song a', artist: 'Artist a', playedOn: '2026-09-01', seq: 50 },
+                b: { name: 'Song b', artist: 'Artist b', playedOn: '2026-09-02', seq: 1 },
+                c: { name: 'Song c', artist: 'Artist c', playedOn: '2026-09-03', seq: 9 }
+            },
+            stack: ['b', 'c', 'a'],
+            cycle: {},
+            generation: 1
+        }
+    }, async (page) => {
+        await runCommand(page, 'previous music');
+        await delay(30);
+        assert.match(output(page).textContent, /Previous Song:/);
+        const hosts = [...output(page).querySelectorAll('.spotifyHost')];
+        assert.equal(hosts[hosts.length - 1].dataset.spotifyUri, 'spotify:track:b');
+        const stackPut = page.fetches.find((entry) => entry.method === 'PUT' && entry.href.includes('visitorMusic/stack.json'));
+        assert.ok(stackPut);
+        assert.deepEqual(JSON.parse(stackPut.body), ['c', 'a']);
+        await runCommand(page, 'list');
+        const names = [...output(page).querySelectorAll('.musicList .trackName')].map((node) => node.textContent);
+        assert.deepEqual(names, ['Song c', 'Song a']);
+    });
+});
+
 test('music saves the new song only on the signed-out list and puts it on top', async () => {
     await withPage({
         catalog: tracks(['a', 'b']),
@@ -1956,15 +1990,20 @@ test('the phone opens on the command wheel and typing brings the keys back', asy
         assert.deepEqual(visible(), ['menu', 'next', 'volume', 'previous']);
         assert.equal(panel.querySelector('[data-command="menu"]').textContent, 'MENU');
         assert.equal(panel.querySelector('[data-wheel-action="volume"]').textContent, 'VOL');
-        assert.match(panel.querySelector('[data-wheel-action="previous"]').textContent, /◀◀/);
-        assert.match(panel.querySelector('[data-wheel-action="next"]').textContent, /▶▶/);
-        assert.match(panel.querySelector('.mobile-command-center').textContent, /▶❚❚/);
+        assert.ok(panel.querySelector('[data-wheel-action="previous"] svg.mp4-icon rect'));
+        assert.ok(panel.querySelector('[data-wheel-action="next"] svg.mp4-icon rect'));
+        assert.equal(panel.querySelectorAll('.mobile-command-center svg.mp4-play-icon rect').length, 2);
         panel.querySelector('[data-wheel-next]').click();
         assert.deepEqual(visible(), ['music song', 'list', 'liked', 'whoami']);
         for (let i = 0; i < 5; i++) panel.querySelector('[data-wheel-next]').click();
         assert.deepEqual(visible(), ['menu', 'next', 'volume', 'previous']);
         const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
         assert.match(css, /\.mobile-command-wheel \{[^}]*border-radius: 50%/);
+        assert.match(css, /\.mobile-command-wheel \{[^}]*background: radial-gradient\(circle at 50% 38%, #ffffff/);
+        assert.match(css, /\.mobile-command-wheel::before \{[^}]*box-shadow: inset/);
+        assert.match(css, /\.mp4-icon \{[^}]*width: calc\(var\(--wheel\) \* \.115\)/);
+        assert.match(css, /\.mp4-play-icon \{[^}]*width: calc\(var\(--wheel\) \* \.15\)/);
+        assert.match(css, /\.mp4-control \{[^}]*font-weight: 300/);
         assert.match(css, /\.output img\.rickGif \{[^}]*width: min\(52vw, 190px\)/);
         assert.match(css, /\.output img\.kaliPhoto \{[^}]*width: 110px/);
         assert.match(css, /:root \{[^}]*color-scheme: dark/);

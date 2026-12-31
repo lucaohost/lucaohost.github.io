@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.12.1 - 2026-12-30
+
+### Changed
+- `previous music` now consumes the top of the previous randomized songs stack, playing it and removing it from the stack, instead of only walking this session's history.
+- On a phone, the first click wheel sits closer to the MP4 reference: matte white wheel and center button with soft gradient, shading and depth around the outer ring and the center divider, thin light-gray `MENU` and `VOL` lettering, and the original bar-and-double-arrow side icons and play and pause symbol at the reference proportions.
+
 ## 2.12.0 - 2026-12-30
 
 ### Added

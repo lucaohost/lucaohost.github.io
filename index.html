@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://api-partner.spotify.com">
     <link rel="preconnect" href="https://snooker-scoreboard2-default-rtdb.firebaseio.com">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="styles.css?v=20261230-8">
+    <link rel="stylesheet" href="styles.css?v=20261230-9">
     <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="images/favicon.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="images/icon-192.png">
@@ -53,9 +53,9 @@
     <div class="mobile-keyboard" id="mobile-keyboard" data-mode="commands">
         <div class="mobile-command-wheel" aria-label="Commands" data-wheel-page="0" data-volume-mode="off">
             <button type="button" class="mobile-command mp4-control pos-top" data-command="menu" data-wheel-page="0" aria-label="Menu, all commands">MENU</button>
-            <button type="button" class="mobile-command mp4-control pos-right" data-wheel-action="next" data-wheel-page="0" aria-label="Next song"><span class="mp4-symbol" aria-hidden="true">&#9654;&#9654;</span><span class="volume-symbol" aria-hidden="true">+</span></button>
+            <button type="button" class="mobile-command mp4-control pos-right" data-wheel-action="next" data-wheel-page="0" aria-label="Next song"><svg class="mp4-icon" viewBox="0 0 34 14" aria-hidden="true"><path d="M3 1 15.5 7 3 13Z"/><path d="M17 1 29.5 7 17 13Z"/><rect x="31.4" y="1" width="2.6" height="12"/></svg><span class="volume-symbol" aria-hidden="true">+</span></button>
             <button type="button" class="mobile-command mp4-control pos-bottom" data-wheel-action="volume" data-wheel-page="0" aria-label="Volume" aria-pressed="false">VOL</button>
-            <button type="button" class="mobile-command mp4-control pos-left" data-wheel-action="previous" data-wheel-page="0" aria-label="Previous song"><span class="mp4-symbol" aria-hidden="true">&#9664;&#9664;</span><span class="volume-symbol" aria-hidden="true">&minus;</span></button>
+            <button type="button" class="mobile-command mp4-control pos-left" data-wheel-action="previous" data-wheel-page="0" aria-label="Previous song"><svg class="mp4-icon" viewBox="0 0 34 14" aria-hidden="true"><rect x="0" y="1" width="2.6" height="12"/><path d="M17 1 4.5 7 17 13Z"/><path d="M31 1 18.5 7 31 13Z"/></svg><span class="volume-symbol" aria-hidden="true">&minus;</span></button>
             <button type="button" class="mobile-command pos-top" data-command="music song" data-wheel-page="1" hidden>music song</button>
             <button type="button" class="mobile-command pos-right" data-command="list" data-wheel-page="1" hidden>list</button>
             <button type="button" class="mobile-command pos-bottom" data-command="liked" data-wheel-page="1" hidden>liked</button>
@@ -74,7 +74,7 @@
             <button type="button" class="mobile-command pos-left" data-command="logout" data-wheel-page="4" hidden>logout</button>
             <button type="button" class="mobile-command pos-top" data-command="exit" data-wheel-page="5" hidden>exit</button>
             <button type="button" class="mobile-command-center" data-command="music" data-wheel-action="play" aria-label="Play music">
-                <span class="mp4-play-symbol" aria-hidden="true">&#9654;<span class="mp4-pause-bars">&#10074;&#10074;</span></span>
+                <svg class="mp4-play-icon" viewBox="0 0 44 14" aria-hidden="true"><path d="M1 1 12 7 1 13Z"/><rect x="27" y="1" width="3" height="12"/><rect x="35.5" y="1" width="3" height="12"/></svg>
             </button>
             <div class="mobile-volume-display" aria-hidden="true">
                 <span class="mobile-volume-label">VOL <span class="mobile-volume-value">100%</span></span>
@@ -135,7 +135,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
     <script src="session.js?v=20261001-2"></script>
     <script src="songs.js"></script>
-    <script src="scripts.js?v=20261230-8"></script>
+    <script src="scripts.js?v=20261230-9"></script>
     <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
 </body>
 </html>
