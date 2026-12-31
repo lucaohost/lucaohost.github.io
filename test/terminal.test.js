@@ -743,8 +743,8 @@ test('changelog renders versions, sections, and items', async () => {
 test('the changelog records list playback and single-song changes', () => {
     const changelog = fs.readFileSync(path.join(root, 'changelog.md'), 'utf8');
     const top = changelog.split(/^## /m)[1];
-    assert.match(top, /^2\.15\.12 - 2026-12-31/);
-    assert.match(top, /VOL.*highlighted system joke.*just for fun.*phone still owns the real volume/);
+    assert.match(top, /^2\.15\.13 - 2026-12-31/);
+    assert.match(top, /VOL.*highlighted system joke.*volume button is just 4fun.*phone still owns the real volume/);
     assert.match(changelog, /previous, next and play and pause icons on the click wheel are about 30% smaller again/);
     assert.match(changelog, /play triangle and pause bars in the center still sitting close together/);
     assert.match(changelog, /previous, next and play and pause icons on the click wheel are finally big/);
@@ -2156,9 +2156,9 @@ test('the MP4 wheel menu, volume bar and song history work', async () => {
         panel.querySelector('[data-wheel-action="volume"]').click();
         assert.equal(wheel.dataset.volumeMode, 'on');
         const volumeJokes = [...output(page).querySelectorAll('.commandMessage')]
-            .filter((message) => message.textContent.includes('VOL button is just for fun'));
+            .filter((message) => message.textContent.includes('volume button is just 4fun'));
         assert.equal(volumeJokes.length, 1);
-        assert.equal(volumeJokes[0].textContent, 'Nice try. The VOL button is just for fun. Your phone still owns the real volume.');
+        assert.equal(volumeJokes[0].textContent, 'The volume button is just 4fun. Your phone still owns the real volume.');
         panel.querySelector('[data-wheel-action="previous"]').click();
         assert.equal(wheel.dataset.volume, '90');
         assert.equal(wheel.querySelector('.mobile-volume-value').textContent, '90%');
@@ -2169,7 +2169,7 @@ test('the MP4 wheel menu, volume bar and song history work', async () => {
         panel.querySelector('[data-wheel-action="volume"]').click();
         assert.equal(wheel.dataset.volumeMode, 'off');
         assert.equal([...output(page).querySelectorAll('.commandMessage')]
-            .filter((message) => message.textContent.includes('VOL button is just for fun')).length, 1);
+            .filter((message) => message.textContent.includes('volume button is just 4fun')).length, 1);
     });
 });
 
