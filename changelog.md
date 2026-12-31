@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.13.0 - 2026-12-31
+
+### Changed
+- On a phone, the `more commands` button is gone. Tapping `MENU` cycles the click wheel through the other commands, swapping the left, right and bottom positions each time until it returns to the classic MP4 wheel, with play and pause always in the center starting `music`. `help` is back as a button on the last wheel page.
+- On a phone, the previous, next and play and pause icons are larger and taller, closer to the real MP4 wheel.
+- On a phone, the space around the click wheel is even on the top, sides and bottom, and the bottom border of the screen is no longer cut off by the wheel panel.
+
 ## 2.12.3 - 2026-12-31
 
 ### Changed

@@ -1162,15 +1162,13 @@ function bindMobileKeyboard() {
     function cycleWheelPage() {
         const wheel = keyboard.querySelector('.mobile-command-wheel');
         if (!wheel) return;
-        const pages = 6;
+        const pages = 7;
         setVolumeMode(false);
         const next = (Number(wheel.dataset.wheelPage || 0) + 1) % pages;
         wheel.dataset.wheelPage = String(next);
         wheel.querySelectorAll('.mobile-command[data-wheel-page]').forEach((button) => {
             button.hidden = Number(button.dataset.wheelPage) !== next;
         });
-        const dots = keyboard.querySelector('.mobile-wheel-dots');
-        if (dots) dots.textContent = Array.from({ length: pages }, (_, i) => i === next ? '\u25cf' : '\u25cb').join('');
         keyboardTap();
     }
 
@@ -1311,6 +1309,10 @@ function bindMobileKeyboard() {
         const wheel = keyboard.querySelector('.mobile-command-wheel');
         const volumeMode = wheel && wheel.dataset.volumeMode === 'on';
         const action = commandButton.getAttribute('data-wheel-action');
+        if (action === 'menu-cycle') {
+            cycleWheelPage();
+            return;
+        }
         if (action === 'volume') {
             setVolumeMode(!volumeMode);
             return;
@@ -1335,13 +1337,6 @@ function bindMobileKeyboard() {
     keyboard.addEventListener('pointerdown', (event) => {
         if (!isMobileCli() || event.button > 0) return;
         if (isSameTap('pointer', event.clientX, event.clientY)) { event.preventDefault(); return; }
-        if (event.target.closest && event.target.closest('[data-wheel-next]')) {
-            event.preventDefault();
-            sawPointer = true;
-            lastPointerInput = Date.now();
-            cycleWheelPage();
-            return;
-        }
         const commandButton = event.target.closest ? event.target.closest('[data-command], [data-wheel-action]') : null;
         if (commandButton && keyboard.contains(commandButton)) {
             event.preventDefault();
@@ -1375,11 +1370,6 @@ function bindMobileKeyboard() {
         event.preventDefault();
         const firstTouch = event.changedTouches[0];
         if (firstTouch && isSameTap('touch', firstTouch.clientX, firstTouch.clientY)) return;
-        if (event.target.closest && event.target.closest('[data-wheel-next]')) {
-            lastPointerInput = Date.now();
-            cycleWheelPage();
-            return;
-        }
         const commandButton = event.target.closest ? event.target.closest('[data-command], [data-wheel-action]') : null;
         if (commandButton && keyboard.contains(commandButton)) {
             lastPointerInput = Date.now();
@@ -1396,12 +1386,12 @@ function bindMobileKeyboard() {
 
     keyboard.addEventListener('click', (event) => {
         if (isSameTap('click', event.clientX || 0, event.clientY || 0)) return;
-        if (event.target.closest && event.target.closest('[data-wheel-next]')) {
+        const clicked = event.target.closest ? event.target.closest('[data-command], [data-wheel-action], [data-key]') : null;
+        if (clicked && clicked.getAttribute('data-wheel-action') === 'menu-cycle') {
             lastPointerInput = Date.now();
-            cycleWheelPage();
+            pressCommand(clicked);
             return;
         }
-        const clicked = event.target.closest ? event.target.closest('[data-command], [data-wheel-action], [data-key]') : null;
         if (sawPointer && clicked === lastPressedButton) return;
         if (clicked && clicked === lastPressedButton && Date.now() - lastPointerInput < 700) return;
         const commandButton = event.target.closest('[data-command], [data-wheel-action]');
