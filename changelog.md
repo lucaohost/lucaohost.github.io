@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.15.4 - 2026-12-31
+
+### Fixed
+- The `tgif` countdown now stays inside the same blue highlight as its heading, instead of the time left falling below the highlighted block.
+
 ## 2.15.3 - 2026-12-31
 
 ### Fixed

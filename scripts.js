@@ -3501,22 +3501,25 @@ async function renderChangelog() {
 }
 
 function buildTgifMsg(days, hours, minutes, seconds) {
+    const highlighted = function (message) {
+        return '<div class="commandMessage">' + message + '</div>';
+    };
     const today = new Date();
     const day = today.getDay();
 
     switch (day) {
         case 5: // Friday
             if (today.getHours() >= 18) {
-                return `Thank God it's Friday!.<br>At Monday we restart the countdown.`;
+                return highlighted(`Thank God it's Friday!.<br>At Monday we restart the countdown.`);
             }
             break;
         case 6: // Saturday
-            return `It's Saturday, enjoy your day!<br>At Monday we restart the countdown.`;
+            return highlighted(`It's Saturday, enjoy your day!<br>At Monday we restart the countdown.`);
         case 0: // Sunday
-            return `It's Sunday, take a good rest.<br>Tomorrow, we restart the countdown.`;
+            return highlighted(`It's Sunday, take a good rest.<br>Tomorrow, we restart the countdown.`);
         break;
     }
-    let message = `Thank God It's Friday in\n`;
+    let message = `Thank God It's Friday in<br>`;
     if (days > 0) {
         message += `${days}d`;
     }
@@ -3536,7 +3539,7 @@ function buildTgifMsg(days, hours, minutes, seconds) {
         message += ' and ';
     }
     message += `${seconds}s`;
-    return message + '.';  
+    return highlighted(message + '.');
 }
 
 function addShareButtonEvent() {

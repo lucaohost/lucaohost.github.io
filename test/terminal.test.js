@@ -742,9 +742,10 @@ test('changelog renders versions, sections, and items', async () => {
 test('the changelog records list playback and single-song changes', () => {
     const changelog = fs.readFileSync(path.join(root, 'changelog.md'), 'utf8');
     const top = changelog.split(/^## /m)[1];
-    assert.match(top, /^2\.15\.3 - 2026-12-31/);
-    assert.match(top, /only when the finger crosses into the next quadrant/);
-    assert.match(top, /lightly highlighted/);
+    assert.match(top, /^2\.15\.4 - 2026-12-31/);
+    assert.match(top, /tgif.*countdown.*inside the same blue highlight/);
+    assert.match(changelog, /only when the finger crosses into the next quadrant/);
+    assert.match(changelog, /lightly highlighted/);
     assert.match(changelog, /no longer has the green terminal cursor/);
     assert.match(changelog, /MP4 click wheel/);
     assert.match(changelog, /quadrant divisions/);
@@ -981,6 +982,14 @@ test('tgif tells how long until Friday', async () => {
     await withPage({}, async (page) => {
         await runCommand(page, 'tgif');
         assert.match(output(page).textContent, /Thank God It's Friday|It's Saturday|It's Sunday/);
+        const highlighted = output(page).querySelector('.commandMessage');
+        assert.ok(highlighted, 'tgif response is highlighted');
+        assert.match(highlighted.textContent, /Thank God It's Friday|It's Saturday|It's Sunday/);
+        assert.match(
+            highlighted.textContent,
+            /\d+d|\d+h|\d+m|\d+s|restart the countdown/,
+            'the time left stays inside the tgif highlight'
+        );
     });
 });
 
