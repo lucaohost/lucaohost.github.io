@@ -600,7 +600,21 @@ test('another song can start while the previous one is still loading', async () 
 
 test('help says an empty Enter plays music', async () => {
     await withPage({}, async (page) => {
-        await runCommand(page, 'help');
+        await delay(30);
+        const view = page.document.getElementById('terminal-body');
+        Object.defineProperty(view, 'scrollHeight', { configurable: true, get() { return 2000; } });
+        view.getBoundingClientRect = () => ({ top: 100 });
+        const original = page.window.Element.prototype.getBoundingClientRect;
+        page.window.Element.prototype.getBoundingClientRect = function () {
+            if (this.querySelector && this.querySelector('.helpGrid')) return { top: 500 - view.scrollTop };
+            return original.call(this);
+        };
+        try {
+            await runCommand(page, 'help');
+        } finally {
+            page.window.Element.prototype.getBoundingClientRect = original;
+        }
+        assert.equal(view.scrollTop, 400);
         const music = output(page).querySelector('.commandRun[data-command="music"]').closest('.helpItem');
         assert.ok(music);
         assert.match(music.textContent, /Empty Enter plays one/);
@@ -718,8 +732,11 @@ test('changelog renders versions, sections, and items', async () => {
 test('the changelog records list playback and single-song changes', () => {
     const changelog = fs.readFileSync(path.join(root, 'changelog.md'), 'utf8');
     const top = changelog.split(/^## /m)[1];
-    assert.match(top, /^2\.11\.1 - 2026-12-30/);
-    assert.match(top, /click wheel/);
+    assert.match(top, /^2\.11\.2 - 2026-12-30/);
+    assert.match(top, /bottom of the screen stays dark graphite/);
+    assert.match(top, /more commands/);
+    assert.match(changelog, /2\.11\.1 - 2026-12-30/);
+    assert.match(changelog, /click wheel/);
     assert.match(changelog, /2\.9\.0 - 2026-10-04/);
     assert.match(changelog, /command name/);
     assert.match(changelog, /snooker icon/);
@@ -772,13 +789,25 @@ test('the changelog records list playback and single-song changes', () => {
 
 test('music starts a random liked song and remembers it', async () => {
     await withPage({ catalog: tracks(['a', 'b']), played: { tracks: {}, cycle: {}, generation: 1 } }, async (page) => {
+        const originalFetch = page.window.fetch;
+        const writes = [];
+        page.window.fetch = (url, request) => {
+            if (request && request.method === 'PUT') {
+                writes.push(String(url));
+                return new Promise(() => {});
+            }
+            return originalFetch(url, request);
+        };
         await runCommand(page, 'music');
         await delay(20);
         const uri = output(page).querySelector('.spotifyHost').dataset.spotifyUri;
         assert.match(uri, /^spotify:track:(a|b)$/);
         assert.equal(output(page).textContent.includes('Random Liked Song'), true);
         assert.ok(output(page).querySelector('.nextMusic'));
-        assert.ok(page.fetches.some((entry) => entry.method === 'PUT' && entry.href.includes('/tracks/')));
+        assert.equal(writes.length, 3);
+        assert.ok(writes.some((href) => href.includes('/tracks/')));
+        assert.ok(writes.some((href) => href.includes('/cycle/')));
+        assert.ok(writes.some((href) => href.includes('/stack.json')));
     });
 });
 
@@ -1917,7 +1946,15 @@ test('the phone opens on the command wheel and typing brings the keys back', asy
         assert.deepEqual(visible(), ['music song', 'list', 'liked', 'help']);
         const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
         assert.match(css, /\.mobile-command-wheel \{[^}]*border-radius: 50%/);
-        assert.match(css, /\.output img\.rickGif \{[^}]*width: min\(60vw, 230px\)/);
+        assert.match(css, /\.output img\.rickGif \{[^}]*width: min\(52vw, 190px\)/);
+        assert.match(css, /\.output img\.kaliPhoto \{[^}]*width: 110px/);
+        assert.match(css, /:root \{[^}]*color-scheme: dark/);
+        assert.match(css, /html \{[^}]*background: #262b32/);
+        assert.match(css, /\.mobile-wheel-more \{[^}]*background-clip: border-box/);
+        assert.match(css, /\.mobile-keyboard \{[^}]*height: calc\(var\(--wheel\) \+ 82px/);
+        const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+        assert.match(html, /name="color-scheme" content="dark"/);
+        assert.match(html, /name="theme-color" content="#262b32"/);
 
         panel.querySelector('.mobile-command[data-command="login"]').click();
         await delay(30);

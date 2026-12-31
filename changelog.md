@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.11.2 - 2026-12-30
+
+### Fixed
+- On a phone, the bottom of the screen stays dark graphite like the MP4 frame instead of turning white around the system shortcuts.
+- On a phone, `more commands` is one clean silver pill button, with no white band across its rounded shape.
+- On a phone, `help`, `list`, `liked` and `changelog` open with the command you ran visible at the top and the start of the output right under it.
+- On a phone, switching between the command wheel and the letter keyboard no longer changes the size of the player screen.
+- On a phone, `rick` and `kali` keep the command and their first line on screen, with a smaller GIF and photo under them.
+- `music` starts faster. The song is picked while the history loads, and remembering the song no longer holds the player back.
+
 ## 2.11.1 - 2026-12-30
 
 ### Changed

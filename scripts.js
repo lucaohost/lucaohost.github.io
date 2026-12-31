@@ -244,7 +244,7 @@ const commands = {
     kali: function() {
         imagePath = `images/kali-0-min.png`;
         let html = "<p style='text-align: justify;'>That's my cat Kali Linux:</p>"
-        return html + `<img src='${imagePath}' alt='Kali Photo' width='150' height='250' style='margin-top: 10px; margin-bottom: 10px; border-radius:12px;'><br>`;
+        return html + `<img class='kaliPhoto' src='${imagePath}' alt='Kali Photo' width='150' height='250' style='margin-top: 10px; margin-bottom: 10px; border-radius:12px;'><br>`;
     }
 };
 
@@ -627,8 +627,13 @@ function bindTerminalChrome() {
 
 function scrollCliToEnd() {
     const latest = terminalOutput.lastElementChild;
-    const holdStart = latest && latest.querySelector('.likedBlock, .changelogText, .musicList');
-    alignCli(holdStart ? 'start' : 'end', latest);
+    const holdStart = latest && latest.querySelector('.likedBlock, .changelogText, .musicList, .helpGrid, .rickGif, .kaliPhoto');
+    let target = latest;
+    if (holdStart) {
+        const echo = latest.previousElementSibling;
+        if (echo && echo.querySelector('.path')) target = echo;
+    }
+    alignCli(holdStart ? 'start' : 'end', target);
 }
 
 function followCliScroll(node) {
@@ -2358,7 +2363,7 @@ async function fetchTracksForHash(hash) {
     const offsets = [];
     const total = first.total || tracks.length;
     for (let offset = limit; offset < total && offset < 2000; offset += limit) offsets.push(offset);
-    const width = 4;
+    const width = 8;
     for (let index = 0; index < offsets.length; index += width) {
         const pages = await Promise.all(offsets.slice(index, index + width).map(function (offset) {
             return fetchPlaylistPage(token, hash, offset, limit);
@@ -2440,11 +2445,12 @@ async function fetchPlaylistPage(token, hash, offset, limit) {
 }
 
 async function pickRandomLikedTrackId(attempt) {
-    const catalog = await loadLikedCatalog();
+    const store = musicStoreUrl();
+    const loaded = await Promise.all([loadLikedCatalog(), readPlayedMusic(false)]);
+    const catalog = loaded[0];
+    const state = loaded[1];
     const ids = catalog.map(function (track) { return track.id; }).filter(Boolean);
     if (!ids.length) return null;
-    const store = musicStoreUrl();
-    const state = await readPlayedMusic(false);
     if (!state || state.storeUrl !== store) {
         if (attempt) return null;
         return pickRandomLikedTrackId(1);
@@ -2470,10 +2476,13 @@ async function pickRandomLikedTrackId(attempt) {
     state.tracks[trackId] = record;
     const stack = pushPlayedStack(state, trackId);
     writeLocalCycle(state);
-    if (bumped) writeMusicJson(store + '/generation.json', 'PUT', state.generation).catch(function () {});
-    await writeMusicJson(store + '/tracks/' + trackId + '.json', 'PUT', record);
-    await writeMusicJson(store + '/cycle/' + trackId + '.json', 'PUT', state.generation || 1);
-    await writeMusicJson(store + '/stack.json', 'PUT', stack);
+    const writes = [
+        writeMusicJson(store + '/tracks/' + trackId + '.json', 'PUT', record),
+        writeMusicJson(store + '/cycle/' + trackId + '.json', 'PUT', state.generation || 1),
+        writeMusicJson(store + '/stack.json', 'PUT', stack)
+    ];
+    if (bumped) writes.push(writeMusicJson(store + '/generation.json', 'PUT', state.generation));
+    Promise.all(writes).catch(function () {});
     return trackId;
 }
 
