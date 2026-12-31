@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.15.10 - 2026-12-31
+
+### Changed
+- On a phone, the previous, next and play and pause icons on the click wheel are about 30% smaller, and the play triangle and pause bars in the center sit closer together as one symbol.
+
 ## 2.15.9 - 2026-12-31
 
 ### Fixed

@@ -743,8 +743,10 @@ test('changelog renders versions, sections, and items', async () => {
 test('the changelog records list playback and single-song changes', () => {
     const changelog = fs.readFileSync(path.join(root, 'changelog.md'), 'utf8');
     const top = changelog.split(/^## /m)[1];
-    assert.match(top, /^2\.15\.9 - 2026-12-31/);
-    assert.match(top, /previous, next and play and pause icons on the click wheel are finally big/);
+    assert.match(top, /^2\.15\.10 - 2026-12-31/);
+    assert.match(top, /previous, next and play and pause icons on the click wheel are about 30% smaller/);
+    assert.match(top, /play triangle and pause bars in the center sit closer together/);
+    assert.match(changelog, /previous, next and play and pause icons on the click wheel are finally big/);
     assert.match(changelog, /top and bottom outer corners of the MP4 body are square again/);
     assert.match(changelog, /rounded shoulders in the middle/);
     assert.match(changelog, /corners of the MP4 body are now rounded/);
@@ -2026,6 +2028,9 @@ test('the phone opens on the command wheel and typing brings the keys back', asy
         assert.ok(panel.querySelector('[data-wheel-action="previous"] svg.mp4-icon rect'));
         assert.ok(panel.querySelector('[data-wheel-action="next"] svg.mp4-icon rect'));
         assert.equal(panel.querySelectorAll('.mobile-command-center svg.mp4-play-icon rect').length, 2);
+        const playIcon = panel.querySelector('.mobile-command-center svg.mp4-play-icon');
+        assert.equal(playIcon.getAttribute('viewBox'), '0 0 34 20');
+        assert.deepEqual([...playIcon.querySelectorAll('rect')].map((rect) => rect.getAttribute('x')), ['20', '29']);
         panel.querySelector('[data-wheel-action="menu-cycle"]').click();
         assert.deepEqual(visible(), ['menu-cycle', 'list', 'liked', 'music song']);
         for (let i = 0; i < 6; i++) panel.querySelector('[data-wheel-action="menu-cycle"]').click();
@@ -2038,8 +2043,8 @@ test('the phone opens on the command wheel and typing brings the keys back', asy
         // (.mobile-keyboard button svg, 20px); a bare .mp4-icon class
         // loses that specificity fight and the icons stay tiny.
         assert.match(css, /\.mobile-keyboard button svg \{[^}]*width: 20px/);
-        assert.match(css, /\.mobile-keyboard button svg\.mp4-icon \{[^}]*flex: 0 0 auto;[^}]*width: calc\(var\(--wheel\) \* \.19\)/s);
-        assert.match(css, /\.mobile-keyboard button svg\.mp4-play-icon \{[^}]*flex: 0 0 auto;[^}]*width: calc\(var\(--wheel\) \* \.24\)/s);
+        assert.match(css, /\.mobile-keyboard button svg\.mp4-icon \{[^}]*flex: 0 0 auto;[^}]*width: calc\(var\(--wheel\) \* \.133\)/s);
+        assert.match(css, /\.mobile-keyboard button svg\.mp4-play-icon \{[^}]*flex: 0 0 auto;[^}]*width: calc\(var\(--wheel\) \* \.145\)/s);
         assert.match(css, /\.mp4-control \{[^}]*font-weight: 600/);
         assert.match(css, /\.output img\.rickGif \{[^}]*width: min\(52vw, 190px\)/);
         assert.match(css, /\.output a \{[^}]*color: #bfe9ff/);

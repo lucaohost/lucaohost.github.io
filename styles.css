@@ -1352,7 +1352,7 @@ body.is-commandLocked .mobile-keyboard {
         display: block;
         flex: 0 0 auto;
         margin: 0 auto;
-        width: calc(var(--wheel) * .19);
+        width: calc(var(--wheel) * .133);
         max-width: none;
         height: auto;
         fill: #55585b;
@@ -1374,7 +1374,7 @@ body.is-commandLocked .mobile-keyboard {
         display: block;
         flex: 0 0 auto;
         margin: 0 auto;
-        width: calc(var(--wheel) * .24);
+        width: calc(var(--wheel) * .145);
         max-width: none;
         height: auto;
         fill: #55585b;
