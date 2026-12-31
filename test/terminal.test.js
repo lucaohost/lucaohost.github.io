@@ -737,8 +737,9 @@ test('changelog renders versions, sections, and items', async () => {
 test('the changelog records list playback and single-song changes', () => {
     const changelog = fs.readFileSync(path.join(root, 'changelog.md'), 'utf8');
     const top = changelog.split(/^## /m)[1];
-    assert.match(top, /^2\.14\.0 - 2026-12-31/);
-    assert.match(top, /dragging a finger around the outer ring/);
+    assert.match(top, /^2\.15\.0 - 2026-12-31/);
+    assert.match(top, /quadrant divisions/);
+    assert.match(changelog, /dragging a finger around the outer ring/);
     assert.match(changelog, /more commands.*gone/);
     assert.match(changelog, /MENU.*cycles/);
     assert.match(changelog, /logged@bash/);
@@ -2005,8 +2006,8 @@ test('the phone opens on the command wheel and typing brings the keys back', asy
         assert.match(css, /\.mobile-command-wheel \{[^}]*border-radius: 50%/);
         assert.match(css, /\.mobile-command-wheel \{[^}]*background: radial-gradient\(circle at 50% 38%, #ffffff/);
         assert.match(css, /\.mobile-command-wheel::before \{[^}]*box-shadow: inset/);
-        assert.match(css, /\.mp4-icon \{[^}]*width: calc\(var\(--wheel\) \* \.175\)/);
-        assert.match(css, /\.mp4-play-icon \{[^}]*width: calc\(var\(--wheel\) \* \.235\)/);
+        assert.match(css, /\.mp4-icon \{[^}]*width: calc\(var\(--wheel\) \* \.245\)/);
+        assert.match(css, /\.mp4-play-icon \{[^}]*width: calc\(var\(--wheel\) \* \.329\)/);
         assert.match(css, /\.mp4-control \{[^}]*font-weight: 600/);
         assert.match(css, /\.output img\.rickGif \{[^}]*width: min\(52vw, 190px\)/);
         assert.match(css, /\.output a \{[^}]*color: #bfe9ff/);

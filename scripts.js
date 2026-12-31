@@ -1217,6 +1217,7 @@ function bindMobileKeyboard() {
             commandButton: commandButton && !commandButton.classList.contains('mobile-command-center') ? commandButton : null
         };
         if (wheelGesture.commandButton) wheelGesture.commandButton.classList.add('is-pressed');
+        wheel.classList.add('is-active');
         return true;
     }
 
@@ -1260,7 +1261,7 @@ function bindMobileKeyboard() {
         if (!gesture || gesture.source !== source || gesture.id !== id) return false;
         wheelGesture = null;
         const wheel = keyboard.querySelector('.mobile-command-wheel');
-        if (wheel) wheel.classList.remove('is-spinning');
+        if (wheel) wheel.classList.remove('is-spinning', 'is-active');
         if (gesture.commandButton) gesture.commandButton.classList.remove('is-pressed');
         // The click that follows a real tap or drag is a ghost of the same
         // finger. It must not run whatever ended up under it.

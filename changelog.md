@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.15.0 - 2026-12-31
+
+### Added
+- On a phone, while a finger holds the outer ring of the click wheel, faint quadrant divisions fade in on the ring, marking where each command sector starts and ends while spinning through the pages. They disappear when the finger lifts.
+- On a phone, the previous, next and play and pause icons on the click wheel are 40% larger.
+
 ## 2.14.0 - 2026-12-31
 
 ### Added
