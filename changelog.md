@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.15.12 - 2026-12-31
+
+### Added
+- Tapping `VOL` on the phone click wheel now shows a highlighted system joke admitting the button is just for fun and the phone still owns the real volume.
+
 ## 2.15.11 - 2026-12-31
 
 ### Changed

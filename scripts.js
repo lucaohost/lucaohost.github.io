@@ -1437,6 +1437,9 @@ function bindMobileKeyboard() {
         }
         if (action === 'volume') {
             setVolumeMode(!volumeMode);
+            if (!volumeMode) {
+                appendOutput(highlightSystemResponse('Nice try. The VOL button is just for fun. Your phone still owns the real volume.'));
+            }
             return;
         }
         if (volumeMode && (action === 'previous' || action === 'next')) {
