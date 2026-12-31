@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.15.14 - 2026-12-31
+
+### Changed
+- Tapping `VOL` on the phone click wheel now shows a highlighted system joke reading that the volume button is just 4fun and the phone still owns the real volume, ending with a winking face instead of a final period.
+
 ## 2.15.13 - 2026-12-31
 
 ### Changed
