@@ -1268,4 +1268,81 @@ body.is-commandLocked .mobile-keyboard {
     .helpGrid { gap: 5px; margin: 8px 0; }
     .helpItem { padding: 6px 8px; }
     .helpDesc { font-size: 11px; }
+    .mobile-keyboard .mp4-control {
+        color: #4c5661;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: clamp(13px, 4vw, 16px);
+        font-weight: 500;
+        letter-spacing: .08em;
+    }
+    .mobile-keyboard .mp4-control.pos-left,
+    .mobile-keyboard .mp4-control.pos-right {
+        font-size: clamp(15px, 4.6vw, 19px);
+        letter-spacing: -.18em;
+    }
+    .mp4-symbol { display: inline-block; transform: scaleX(.72); }
+    .volume-symbol { display: none; font-size: 28px; font-weight: 500; letter-spacing: 0; }
+    .mobile-command-wheel[data-volume-mode="on"] .mp4-symbol { display: none; }
+    .mobile-command-wheel[data-volume-mode="on"] .volume-symbol { display: inline-block; }
+    .mobile-command-wheel[data-volume-mode="on"] .mp4-control[data-wheel-action="volume"] {
+        color: #1479c9;
+        font-weight: 700;
+    }
+    .mp4-play-symbol {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: #4c5661;
+        font-size: clamp(22px, 7vw, 30px);
+        line-height: 1;
+    }
+    .mp4-pause-bars {
+        font-size: .72em;
+        letter-spacing: -.22em;
+        transform: translateY(-1px);
+    }
+    .mobile-volume-display {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        z-index: 3;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 38%;
+        height: 38%;
+        padding: 12px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 50% 36%, #ffffff, #e8edf1 72%, #ccd4dc);
+        box-shadow: inset 0 2px 4px rgba(255,255,255,.95), inset 0 -6px 12px rgba(70,85,100,.18);
+        color: #39424c;
+        pointer-events: none;
+        transform: translate(-50%, -50%);
+    }
+    .mobile-command-wheel[data-volume-mode="on"] .mobile-volume-display { display: flex; }
+    .mobile-volume-label {
+        font-size: clamp(12px, 3.8vw, 15px);
+        font-weight: 700;
+        letter-spacing: .06em;
+        white-space: nowrap;
+    }
+    .mobile-volume-track {
+        display: block;
+        width: 82%;
+        height: 8px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #c3ccd5;
+        box-shadow: inset 0 1px 3px rgba(57,66,76,.35);
+    }
+    .mobile-volume-fill {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #1479c9, #55b6f2);
+        transition: width 120ms ease-out;
+    }
 }

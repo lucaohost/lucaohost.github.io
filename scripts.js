@@ -151,6 +151,8 @@ const commands = {
             'share', "Share this site.",
             'install', "Add to home screen.",
             'music', "Random liked song. Empty Enter plays one.",
+            'previous music', "Previous song.",
+            'next music', "Next song.",
             'music song', "Song by name.",
             'list', "Previews randomized songs.",
             'liked', "100 newest liked.",
@@ -159,7 +161,7 @@ const commands = {
             'tgif', "Thank God It's Friday!",
             'kali', "Kali photo.",
             'snooker', "Scoreboard.",
-            'help', "All commands.",
+            'menu', "All commands.",
             'login', "Sign in.",
             'logout', "Sign out.",
             'clear', "Clear screen.",
@@ -167,11 +169,17 @@ const commands = {
         ];
         return buildCommandTable(items);
     },
+    menu: function() {
+        return commands.help();
+    },
     music: function() {
         return playRandomLikedSong();
     },
+    'previous music': function () {
+        return playPreviousMusic();
+    },
     'next music': function () {
-        return playRandomLikedSong();
+        return playNextMusic();
     },
     helpDesc: `Type "help" to see all commands.`,
     exit: function () {
@@ -370,7 +378,7 @@ async function processCommand(input) {
             const html = result instanceof Promise ? await result : result;
             endSlowCommandWait(wait);
             if (html !== undefined) appendOutput(html);
-            if (runner === 'music-search' || command === 'rick' || command === 'music' || command === 'liked' || command === 'list' || command === 'next music') {
+            if (runner === 'music-search' || command === 'rick' || command === 'music' || command === 'liked' || command === 'list' || command === 'next music' || command === 'previous music') {
                 showSpotifyIframe();
             }
         } catch (error) {
@@ -390,6 +398,7 @@ async function processCommand(input) {
 
 const commonCommandTypos = {
     hlep: 'help',
+    meni: 'menu',
     hepl: 'help',
     heelp: 'help',
     whomai: 'whoami',
@@ -1143,7 +1152,8 @@ function bindMobileKeyboard() {
     function cycleWheelPage() {
         const wheel = keyboard.querySelector('.mobile-command-wheel');
         if (!wheel) return;
-        const pages = 5;
+        const pages = 6;
+        setVolumeMode(false);
         const next = (Number(wheel.dataset.wheelPage || 0) + 1) % pages;
         wheel.dataset.wheelPage = String(next);
         wheel.querySelectorAll('.mobile-command[data-wheel-page]').forEach((button) => {
@@ -1288,6 +1298,27 @@ function bindMobileKeyboard() {
         keyboardTap();
         commandButton.classList.add('is-pressed');
         setTimeout(() => commandButton.classList.remove('is-pressed'), 180);
+        const wheel = keyboard.querySelector('.mobile-command-wheel');
+        const volumeMode = wheel && wheel.dataset.volumeMode === 'on';
+        const action = commandButton.getAttribute('data-wheel-action');
+        if (action === 'volume') {
+            setVolumeMode(!volumeMode);
+            return;
+        }
+        if (volumeMode && (action === 'previous' || action === 'next')) {
+            siteVolume += action === 'next' ? 0.1 : -0.1;
+            applySiteVolume();
+            return;
+        }
+        if (volumeMode) setVolumeMode(false);
+        if (action === 'previous') {
+            runListedCommand('previous music');
+            return;
+        }
+        if (action === 'next') {
+            runListedCommand('next music');
+            return;
+        }
         runListedCommand(commandButton.getAttribute('data-command'));
     }
 
@@ -1301,7 +1332,7 @@ function bindMobileKeyboard() {
             cycleWheelPage();
             return;
         }
-        const commandButton = event.target.closest ? event.target.closest('[data-command]') : null;
+        const commandButton = event.target.closest ? event.target.closest('[data-command], [data-wheel-action]') : null;
         if (commandButton && keyboard.contains(commandButton)) {
             event.preventDefault();
             sawPointer = true;
@@ -1339,7 +1370,7 @@ function bindMobileKeyboard() {
             cycleWheelPage();
             return;
         }
-        const commandButton = event.target.closest ? event.target.closest('[data-command]') : null;
+        const commandButton = event.target.closest ? event.target.closest('[data-command], [data-wheel-action]') : null;
         if (commandButton && keyboard.contains(commandButton)) {
             lastPointerInput = Date.now();
             pressCommand(commandButton);
@@ -1360,10 +1391,10 @@ function bindMobileKeyboard() {
             cycleWheelPage();
             return;
         }
-        const clicked = event.target.closest ? event.target.closest('[data-command], [data-key]') : null;
+        const clicked = event.target.closest ? event.target.closest('[data-command], [data-wheel-action], [data-key]') : null;
         if (sawPointer && clicked === lastPressedButton) return;
         if (clicked && clicked === lastPressedButton && Date.now() - lastPointerInput < 700) return;
-        const commandButton = event.target.closest('[data-command]');
+        const commandButton = event.target.closest('[data-command], [data-wheel-action]');
         if (commandButton) {
             lastPointerInput = Date.now();
             pressCommand(commandButton);
@@ -1382,6 +1413,7 @@ function bindMobileKeyboard() {
 
 bindMobileKeyboard();
 keepMobileKeyboard();
+applySiteVolume();
 
 function buildSocialTable(items, cols = 2) {
     const rows = Math.ceil(items.length / cols);
@@ -1475,6 +1507,84 @@ var playedMusicState = null;
 var spotifyToken = null;
 var spotifyTokenPromise = null;
 var trackSearchCache = new Map();
+
+var playbackHistory = [];
+var playbackHistoryIndex = -1;
+var siteVolume = 1;
+try {
+    const savedVolume = Number(localStorage.getItem('siteVolume'));
+    if (Number.isFinite(savedVolume) && savedVolume >= 0 && savedVolume <= 1) siteVolume = savedVolume;
+} catch (error) {}
+
+function rememberPlayback(uri) {
+    if (!uri || uri.indexOf('spotify:track:') !== 0) return;
+    if (playbackHistoryIndex >= 0 && sameTrackUri(playbackHistory[playbackHistoryIndex], uri)) return;
+    playbackHistory = playbackHistory.slice(0, playbackHistoryIndex + 1);
+    playbackHistory.push(uri);
+    playbackHistoryIndex = playbackHistory.length - 1;
+}
+
+function playHistoryTrack(uri, heading) {
+    pauseEveryPlayer();
+    const slot = document.createElement('div');
+    slot.innerHTML = '<div class="commandMessage">' + heading + '</div>';
+    const row = document.createElement('div');
+    row.className = 'musicPlay';
+    row.innerHTML = spotifyHostMarkup(uri, true) + playRailMarkup(trackIdFrom(uri), true);
+    row.querySelector('.spotifyHost').dataset.history = '1';
+    slot.appendChild(row);
+    terminalOutput.appendChild(slot);
+    activateEmbeddedMedia(slot);
+    scrollCliToEnd();
+}
+
+function playPreviousMusic() {
+    if (playbackHistoryIndex <= 0) return 'No previous song yet.';
+    playbackHistoryIndex -= 1;
+    playHistoryTrack(playbackHistory[playbackHistoryIndex], 'Previous Song:');
+}
+
+function playNextMusic() {
+    if (playbackHistoryIndex >= 0 && playbackHistoryIndex < playbackHistory.length - 1) {
+        playbackHistoryIndex += 1;
+        playHistoryTrack(playbackHistory[playbackHistoryIndex], 'Next Song:');
+        return;
+    }
+    return playRandomLikedSong();
+}
+
+function applySiteVolume() {
+    siteVolume = Math.max(0, Math.min(1, Math.round(siteVolume * 10) / 10));
+    try { localStorage.setItem('siteVolume', String(siteVolume)); } catch (error) {}
+    document.querySelectorAll('#output audio').forEach(function (audio) {
+        audio.volume = siteVolume;
+    });
+    (typeof spotifyPlayers === 'undefined' ? [] : spotifyPlayers).forEach(function (controller) {
+        if (controller && typeof controller.setVolume === 'function') {
+            try { controller.setVolume(siteVolume); } catch (error) {}
+        }
+    });
+    const wheel = document.querySelector('.mobile-command-wheel');
+    if (!wheel) return;
+    wheel.dataset.volume = String(Math.round(siteVolume * 100));
+    const value = wheel.querySelector('.mobile-volume-value');
+    if (value) value.textContent = Math.round(siteVolume * 100) + '%';
+    const fill = wheel.querySelector('.mobile-volume-fill');
+    if (fill) fill.style.width = Math.round(siteVolume * 100) + '%';
+}
+
+function setVolumeMode(on) {
+    const wheel = document.querySelector('.mobile-command-wheel');
+    if (!wheel) return;
+    wheel.dataset.volumeMode = on ? 'on' : 'off';
+    const volumeButton = wheel.querySelector('[data-wheel-action="volume"]');
+    if (volumeButton) volumeButton.setAttribute('aria-pressed', on ? 'true' : 'false');
+    const previous = wheel.querySelector('[data-wheel-action="previous"]');
+    if (previous) previous.setAttribute('aria-label', on ? 'Volume down' : 'Previous song');
+    const next = wheel.querySelector('[data-wheel-action="next"]');
+    if (next) next.setAttribute('aria-label', on ? 'Volume up' : 'Next song');
+    applySiteVolume();
+}
 
 var trackTouch = null;
 var trackPointer = null;
@@ -1980,13 +2090,17 @@ function reloadSpotifyIframe(iframe) {
 function activateEmbeddedMedia(root) {
     if (!root) return;
     root.querySelectorAll('audio').forEach(function (audio) {
+        audio.volume = siteVolume;
         if (audio.dataset.bound === '1') return;
         audio.dataset.bound = '1';
         audio.addEventListener('play', function () {
             pauseOthers({ audio: audio });
         });
     });
-    root.querySelectorAll('.spotifyHost').forEach(mountSpotifyHost);
+    root.querySelectorAll('.spotifyHost').forEach(function (host) {
+        if (host.dataset.autoplay === '1' && host.dataset.history !== '1') rememberPlayback(host.dataset.spotifyUri);
+        mountSpotifyHost(host);
+    });
     root.querySelectorAll('.trackRadio').forEach(function (radio) {
         const play = radio.closest('.musicPlay');
         const host = play && play.querySelector('.spotifyHost');
@@ -2141,6 +2255,7 @@ function mountSpotifyHost(host) {
             host._requestToken = playbackToken;
             controller._requestToken = playbackToken;
             spotifyPlayers.add(controller);
+            applySiteVolume();
             if (host.dataset.spotifyUri && host.dataset.spotifyUri !== requestedUri) {
                 try { controller.pause(); } catch (error) {}
                 try { if (typeof controller.destroy === 'function') controller.destroy(); } catch (error) {}
@@ -3032,6 +3147,7 @@ function scheduleTrackSwitch(host) {
 }
 
 function playSpotifyUri(host, uri) {
+    rememberPlayback(uri);
     const previous = host.dataset.spotifyUri || '';
     const switching = !!(previous && previous !== uri);
     host.dataset.spotifyUri = uri;

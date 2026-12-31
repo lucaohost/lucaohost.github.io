@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://api-partner.spotify.com">
     <link rel="preconnect" href="https://snooker-scoreboard2-default-rtdb.firebaseio.com">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="styles.css?v=20261230-7">
+    <link rel="stylesheet" href="styles.css?v=20261230-8">
     <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="images/favicon.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="images/icon-192.png">
@@ -51,31 +51,37 @@
         </div>
     </div>
     <div class="mobile-keyboard" id="mobile-keyboard" data-mode="commands">
-        <div class="mobile-command-wheel" aria-label="Commands" data-wheel-page="0">
-            <button type="button" class="mobile-command pos-top" data-command="music song" data-wheel-page="0">music song</button>
-            <button type="button" class="mobile-command pos-right" data-command="list" data-wheel-page="0">list</button>
-            <button type="button" class="mobile-command pos-bottom" data-command="liked" data-wheel-page="0">liked</button>
-            <button type="button" class="mobile-command pos-left" data-command="help" data-wheel-page="0">help</button>
-            <button type="button" class="mobile-command pos-top" data-command="whoami" data-wheel-page="1" hidden>whoami</button>
-            <button type="button" class="mobile-command pos-right" data-command="social" data-wheel-page="1" hidden>social</button>
-            <button type="button" class="mobile-command pos-bottom" data-command="rick" data-wheel-page="1" hidden>rick</button>
-            <button type="button" class="mobile-command pos-left" data-command="kali" data-wheel-page="1" hidden>kali</button>
-            <button type="button" class="mobile-command pos-top" data-command="login" data-wheel-page="2" hidden>login</button>
-            <button type="button" class="mobile-command pos-right" data-command="clear" data-wheel-page="2" hidden>clear</button>
-            <button type="button" class="mobile-command pos-bottom" data-command="changelog" data-wheel-page="2" hidden>changelog</button>
-            <button type="button" class="mobile-command pos-left" data-command="snooker" data-wheel-page="2" hidden>snooker</button>
-            <button type="button" class="mobile-command pos-top" data-command="lucaohost" data-wheel-page="3" hidden>lucaohost</button>
-            <button type="button" class="mobile-command pos-right" data-command="share" data-wheel-page="3" hidden>share</button>
-            <button type="button" class="mobile-command pos-bottom" data-command="install" data-wheel-page="3" hidden>install</button>
-            <button type="button" class="mobile-command pos-left" data-command="tgif" data-wheel-page="3" hidden>tgif</button>
-            <button type="button" class="mobile-command pos-top" data-command="logout" data-wheel-page="4" hidden>logout</button>
-            <button type="button" class="mobile-command pos-left" data-command="exit" data-wheel-page="4" hidden>exit</button>
-            <button type="button" class="mobile-command-center" data-command="music" aria-label="music">
-                <span class="mobile-command-note" aria-hidden="true">&#9835;</span>
-                <span>music</span>
+        <div class="mobile-command-wheel" aria-label="Commands" data-wheel-page="0" data-volume-mode="off">
+            <button type="button" class="mobile-command mp4-control pos-top" data-command="menu" data-wheel-page="0" aria-label="Menu, all commands">MENU</button>
+            <button type="button" class="mobile-command mp4-control pos-right" data-wheel-action="next" data-wheel-page="0" aria-label="Next song"><span class="mp4-symbol" aria-hidden="true">&#9654;&#9654;</span><span class="volume-symbol" aria-hidden="true">+</span></button>
+            <button type="button" class="mobile-command mp4-control pos-bottom" data-wheel-action="volume" data-wheel-page="0" aria-label="Volume" aria-pressed="false">VOL</button>
+            <button type="button" class="mobile-command mp4-control pos-left" data-wheel-action="previous" data-wheel-page="0" aria-label="Previous song"><span class="mp4-symbol" aria-hidden="true">&#9664;&#9664;</span><span class="volume-symbol" aria-hidden="true">&minus;</span></button>
+            <button type="button" class="mobile-command pos-top" data-command="music song" data-wheel-page="1" hidden>music song</button>
+            <button type="button" class="mobile-command pos-right" data-command="list" data-wheel-page="1" hidden>list</button>
+            <button type="button" class="mobile-command pos-bottom" data-command="liked" data-wheel-page="1" hidden>liked</button>
+            <button type="button" class="mobile-command pos-left" data-command="whoami" data-wheel-page="1" hidden>whoami</button>
+            <button type="button" class="mobile-command pos-top" data-command="social" data-wheel-page="2" hidden>social</button>
+            <button type="button" class="mobile-command pos-right" data-command="rick" data-wheel-page="2" hidden>rick</button>
+            <button type="button" class="mobile-command pos-bottom" data-command="kali" data-wheel-page="2" hidden>kali</button>
+            <button type="button" class="mobile-command pos-left" data-command="login" data-wheel-page="2" hidden>login</button>
+            <button type="button" class="mobile-command pos-top" data-command="clear" data-wheel-page="3" hidden>clear</button>
+            <button type="button" class="mobile-command pos-right" data-command="changelog" data-wheel-page="3" hidden>changelog</button>
+            <button type="button" class="mobile-command pos-bottom" data-command="snooker" data-wheel-page="3" hidden>snooker</button>
+            <button type="button" class="mobile-command pos-left" data-command="lucaohost" data-wheel-page="3" hidden>lucaohost</button>
+            <button type="button" class="mobile-command pos-top" data-command="share" data-wheel-page="4" hidden>share</button>
+            <button type="button" class="mobile-command pos-right" data-command="install" data-wheel-page="4" hidden>install</button>
+            <button type="button" class="mobile-command pos-bottom" data-command="tgif" data-wheel-page="4" hidden>tgif</button>
+            <button type="button" class="mobile-command pos-left" data-command="logout" data-wheel-page="4" hidden>logout</button>
+            <button type="button" class="mobile-command pos-top" data-command="exit" data-wheel-page="5" hidden>exit</button>
+            <button type="button" class="mobile-command-center" data-command="music" data-wheel-action="play" aria-label="Play music">
+                <span class="mp4-play-symbol" aria-hidden="true">&#9654;<span class="mp4-pause-bars">&#10074;&#10074;</span></span>
             </button>
+            <div class="mobile-volume-display" aria-hidden="true">
+                <span class="mobile-volume-label">VOL <span class="mobile-volume-value">100%</span></span>
+                <span class="mobile-volume-track"><span class="mobile-volume-fill"></span></span>
+            </div>
         </div>
-        <button type="button" class="mobile-wheel-more" data-wheel-next aria-label="More commands"><span class="mobile-wheel-more-label">more commands</span><span class="mobile-wheel-dots" aria-hidden="true">&#9679;&#9675;&#9675;&#9675;&#9675;</span></button>
+        <button type="button" class="mobile-wheel-more" data-wheel-next aria-label="More commands"><span class="mobile-wheel-more-label">more commands</span><span class="mobile-wheel-dots" aria-hidden="true">&#9679;&#9675;&#9675;&#9675;&#9675;&#9675;</span></button>
         <div class="mobile-keyboard-keys">
         <div class="mobile-keyboard-row">
             <button type="button" data-key="q" data-letter="q">q</button>
@@ -129,7 +135,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
     <script src="session.js?v=20261001-2"></script>
     <script src="songs.js"></script>
-    <script src="scripts.js?v=20261230-7"></script>
+    <script src="scripts.js?v=20261230-8"></script>
     <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
 </body>
 </html>

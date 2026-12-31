@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.12.0 - 2026-12-30
+
+### Added
+- On a phone, the first click wheel now matches the MP4 reference: `MENU` on top opens every command, previous and next song sit on the sides, play and pause sits in the center and starts `music`, and `VOL` at the bottom opens a volume bar that the side buttons adjust. The remaining commands stay under `more commands`.
+- `menu`, `previous music` and `next music` work as commands too.
+
 ## 2.11.4 - 2026-12-30
 
 ### Changed

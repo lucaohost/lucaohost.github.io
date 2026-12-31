@@ -732,9 +732,11 @@ test('changelog renders versions, sections, and items', async () => {
 test('the changelog records list playback and single-song changes', () => {
     const changelog = fs.readFileSync(path.join(root, 'changelog.md'), 'utf8');
     const top = changelog.split(/^## /m)[1];
-    assert.match(top, /^2\.11\.4 - 2026-12-30/);
-    assert.match(top, /natural key proportions/);
-    assert.match(top, /previews randomized songs/);
+    assert.match(top, /^2\.12\.0 - 2026-12-30/);
+    assert.match(top, /MP4 reference/);
+    assert.match(top, /volume bar/);
+    assert.match(changelog, /natural key proportions/);
+    assert.match(changelog, /previews randomized songs/);
     assert.match(changelog, /2\.11\.3 - 2026-12-30/);
     assert.match(changelog, /share.*blue LCD/);
     assert.match(changelog, /2\.11\.2 - 2026-12-30/);
@@ -1908,7 +1910,7 @@ test('scrolling across a help command does not run it', async () => {
         page.document.dispatchEvent(pointer('pointerup', 40));
         button.click();
         await delay(30);
-        assert.ok(output(page).querySelector('.commandRun[data-command="help"]'));
+        assert.ok(output(page).querySelector('.commandRun[data-command="menu"]'));
         usePhone(page);
         const whoami = output(page).querySelector('.commandRun[data-command="whoami"]');
         whoami.dispatchEvent(touchEvent(page, 'touchstart', 10, 10));
@@ -1947,15 +1949,20 @@ test('the phone opens on the command wheel and typing brings the keys back', asy
         assert.equal(panel.dataset.mode, 'commands');
         assert.equal(panel.querySelector('.mobile-command-center').dataset.command, 'music');
         const around = [...panel.querySelectorAll('.mobile-command')].map((button) => button.dataset.command);
-        assert.equal(around.length, 18);
+        assert.equal(around.length, 21);
         assert.ok(around.includes('login'));
         assert.ok(around.includes('music song'));
-        const visible = () => [...panel.querySelectorAll('.mobile-command:not([hidden])')].map((button) => button.dataset.command);
-        assert.deepEqual(visible(), ['music song', 'list', 'liked', 'help']);
+        const visible = () => [...panel.querySelectorAll('.mobile-command:not([hidden])')].map((button) => button.dataset.wheelAction || button.dataset.command);
+        assert.deepEqual(visible(), ['menu', 'next', 'volume', 'previous']);
+        assert.equal(panel.querySelector('[data-command="menu"]').textContent, 'MENU');
+        assert.equal(panel.querySelector('[data-wheel-action="volume"]').textContent, 'VOL');
+        assert.match(panel.querySelector('[data-wheel-action="previous"]').textContent, /◀◀/);
+        assert.match(panel.querySelector('[data-wheel-action="next"]').textContent, /▶▶/);
+        assert.match(panel.querySelector('.mobile-command-center').textContent, /▶❚❚/);
         panel.querySelector('[data-wheel-next]').click();
-        assert.deepEqual(visible(), ['whoami', 'social', 'rick', 'kali']);
-        for (let i = 0; i < 4; i++) panel.querySelector('[data-wheel-next]').click();
-        assert.deepEqual(visible(), ['music song', 'list', 'liked', 'help']);
+        assert.deepEqual(visible(), ['music song', 'list', 'liked', 'whoami']);
+        for (let i = 0; i < 5; i++) panel.querySelector('[data-wheel-next]').click();
+        assert.deepEqual(visible(), ['menu', 'next', 'volume', 'previous']);
         const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
         assert.match(css, /\.mobile-command-wheel \{[^}]*border-radius: 50%/);
         assert.match(css, /\.output img\.rickGif \{[^}]*width: min\(52vw, 190px\)/);
@@ -2025,5 +2032,45 @@ test('the phone opens on the command wheel and typing brings the keys back', asy
         assert.equal(panel.dataset.mode, 'keys');
         assert.equal(page.document.getElementById('input').value, 'music ');
         assert.equal((output(page).textContent.match(/Music search cancelled/g) || []).length, 1);
+    });
+});
+
+
+test('the MP4 wheel menu, volume bar and song history work', async () => {
+    await withPage({ catalog: tracks(['a', 'b', 'c']) }, async (page) => {
+        usePhone(page);
+        page.window.installMobileInput();
+        const panel = page.document.getElementById('mobile-keyboard');
+        const wheel = panel.querySelector('.mobile-command-wheel');
+
+        panel.querySelector('[data-command="menu"]').click();
+        await delay(30);
+        assert.match(output(page).textContent, /menu/);
+        assert.equal(commandNames(page).includes('music song'), true);
+        assert.equal(commandNames(page).includes('previous music'), true);
+        assert.equal(commandNames(page).includes('next music'), true);
+
+        await runCommand(page, 'music Song a');
+        await runCommand(page, 'music Song b');
+        panel.querySelector('[data-wheel-action="previous"]').click();
+        await delay(30);
+        let hosts = output(page).querySelectorAll('.spotifyHost');
+        assert.equal(hosts[hosts.length - 1].dataset.spotifyUri, 'spotify:track:a');
+        panel.querySelector('[data-wheel-action="next"]').click();
+        await delay(30);
+        hosts = output(page).querySelectorAll('.spotifyHost');
+        assert.equal(hosts[hosts.length - 1].dataset.spotifyUri, 'spotify:track:b');
+
+        panel.querySelector('[data-wheel-action="volume"]').click();
+        assert.equal(wheel.dataset.volumeMode, 'on');
+        panel.querySelector('[data-wheel-action="previous"]').click();
+        assert.equal(wheel.dataset.volume, '90');
+        assert.equal(wheel.querySelector('.mobile-volume-value').textContent, '90%');
+        assert.equal(wheel.querySelector('.mobile-volume-fill').style.width, '90%');
+        assert.equal(page.window.localStorage.getItem('siteVolume'), '0.9');
+        panel.querySelector('[data-wheel-action="next"]').click();
+        assert.equal(wheel.dataset.volume, '100');
+        panel.querySelector('[data-wheel-action="volume"]').click();
+        assert.equal(wheel.dataset.volumeMode, 'off');
     });
 });
