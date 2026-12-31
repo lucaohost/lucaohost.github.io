@@ -732,8 +732,11 @@ test('changelog renders versions, sections, and items', async () => {
 test('the changelog records list playback and single-song changes', () => {
     const changelog = fs.readFileSync(path.join(root, 'changelog.md'), 'utf8');
     const top = changelog.split(/^## /m)[1];
-    assert.match(top, /^2\.11\.3 - 2026-12-30/);
-    assert.match(top, /share.*blue LCD/);
+    assert.match(top, /^2\.11\.4 - 2026-12-30/);
+    assert.match(top, /natural key proportions/);
+    assert.match(top, /previews randomized songs/);
+    assert.match(changelog, /2\.11\.3 - 2026-12-30/);
+    assert.match(changelog, /share.*blue LCD/);
     assert.match(changelog, /2\.11\.2 - 2026-12-30/);
     assert.match(changelog, /bottom of the screen stays dark graphite/);
     assert.match(changelog, /more commands/);
@@ -1447,7 +1450,7 @@ test('a visitor stores music apart from Lucas and cannot clear his list', async 
         assert.equal(await radioHref(page), songRadioHref('a', 'radio-a'));
         page.fetches.length = 0;
         await runCommand(page, 'clear music');
-        assert.equal(output(page).lastElementChild.textContent, 'Only Lucas can clear the randomized songs.\nUse login.');
+        assert.equal(output(page).lastElementChild.textContent, 'Only Lucas can clear the previews randomized songs.\nUse login.');
         await runCommand(page, 'clear visitor music');
         assert.equal(page.fetches.some((entry) => entry.method === 'DELETE'), false);
     });
@@ -1462,12 +1465,12 @@ test('Lucas can clear his randomized list and the visitor list separately', asyn
         assert.equal(page.fetches.some((entry) => entry.href.includes('visitorMusic')), false);
         await runCommand(page, 'clear music');
         assert.ok(page.fetches.some((entry) => entry.method === 'DELETE' && entry.href.includes('playedMusic.json')));
-        assert.match(output(page).textContent, /Randomized songs cleared/);
+        assert.match(output(page).textContent, /Previews randomized songs cleared/);
         page.fetches.length = 0;
         await runCommand(page, 'clear visitor music');
         assert.ok(page.fetches.some((entry) => entry.method === 'DELETE' && entry.href.includes('visitorMusic.json')));
         assert.equal(page.fetches.some((entry) => entry.href.includes('playedMusic')), false);
-        assert.match(output(page).textContent, /Visitor randomized songs cleared/);
+        assert.match(output(page).textContent, /Visitor previews randomized songs cleared/);
     });
 });
 
@@ -1480,7 +1483,7 @@ test('clear visitor music sends Lucas Firebase token', async () => {
         assert.ok(deleted);
         assert.match(deleted.href, /[?&]auth=lucas-token/);
         assert.equal(page.fetches.some((entry) => entry.method === 'DELETE' && entry.href.includes('playedMusic')), false);
-        assert.match(output(page).textContent, /Visitor randomized songs cleared/);
+        assert.match(output(page).textContent, /Visitor previews randomized songs cleared/);
     });
 });
 
@@ -1961,6 +1964,8 @@ test('the phone opens on the command wheel and typing brings the keys back', asy
         assert.match(css, /html \{[^}]*background: #262b32/);
         assert.match(css, /\.mobile-wheel-more \{[^}]*background-clip: border-box/);
         assert.match(css, /\.mobile-keyboard \{[^}]*height: calc\(var\(--wheel\) \+ 82px/);
+        assert.match(css, /\.mobile-keyboard-keys \{[^}]*justify-content: flex-end/);
+        assert.match(css, /\.mobile-keyboard-keys button \{[^}]*height: 52px/);
         assert.match(css, /\.shareButton \{[^}]*border-left: 3px solid #8fe3ff/);
         const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
         assert.match(html, /name="color-scheme" content="dark"/);

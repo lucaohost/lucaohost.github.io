@@ -592,12 +592,26 @@ body.is-commandLocked .mobile-keyboard {
     white-space: normal;
 }
 
+.trackHeading,
+.commandMessage {
+    font-weight: 700;
+    letter-spacing: .02em;
+    padding: 5px 9px;
+    border-left: 3px solid #4CAF50;
+    border-radius: 0 8px 8px 0;
+    background: rgba(76, 175, 80, .10);
+}
+
 .trackHeading {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 2px;
+    margin-bottom: 6px;
+}
+
+.commandMessage {
+    margin-bottom: 6px;
 }
 
 .trackCount {
@@ -1149,6 +1163,11 @@ body.is-commandLocked .mobile-keyboard {
     }
     .terminal-body { scrollbar-color: #7db8e8 transparent; }
     .path, .trackCount, .changelogVersion { color: #8fe3ff; }
+    .trackHeading, .commandMessage {
+        border-left-color: #8fe3ff;
+        background: rgba(125, 190, 255, .14);
+        color: #ffffff;
+    }
     .mobile-caret { background: #8fe3ff; }
     .commandRun { color: #ffffff; }
     .mobile-keyboard {
@@ -1160,14 +1179,14 @@ body.is-commandLocked .mobile-keyboard {
         display: flex;
         flex: 1 1 auto;
         flex-direction: column;
+        justify-content: flex-end;
         min-height: 0;
     }
     .mobile-keyboard-row {
-        flex: 1 1 0;
-        min-height: 0;
+        flex: 0 0 auto;
     }
     .mobile-keyboard-keys button {
-        height: auto;
+        height: 52px;
     }
     .mobile-keyboard button {
         background-color: #4a515b;
@@ -1230,6 +1249,20 @@ body.is-commandLocked .mobile-keyboard {
         background: rgba(29, 95, 168, .55);
     }
     .shareIcon { color: #8fe3ff; }
+    .socialLink {
+        background: rgba(20, 70, 130, .38);
+        border: 1px solid rgba(125, 190, 255, .45);
+        border-left: 3px solid #8fe3ff;
+        border-radius: 10px;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.22);
+    }
+    .socialLink:hover,
+    .socialLink:focus-visible,
+    .socialLink:active {
+        background: rgba(29, 95, 168, .55);
+    }
+    .socialName { color: #ffffff; }
+    .socialHandle { color: #c7e6ff; }
     .shareTitle { color: #ffffff; }
     .shareUrl { color: #c7e6ff; }
     .helpGrid { gap: 5px; margin: 8px 0; }

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.11.4 - 2026-12-30
+
+### Changed
+- The randomized history is now called previews randomized songs, and the heading right after `music`, `list` and `liked` gets a soft, balanced highlight.
+- The `kali` caption no longer ends with a colon.
+- On a phone, the `social` cards match the blue LCD palette with strong contrast. Desktop stays as it was.
+
+### Fixed
+- On a phone, the letter keyboard keeps its natural key proportions, sitting at the bottom of the panel with empty space above it instead of stretching the keys to fill the wheel's height.
+
 ## 2.11.3 - 2026-12-30
 
 ### Changed

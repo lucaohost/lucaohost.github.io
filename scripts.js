@@ -152,7 +152,7 @@ const commands = {
             'install', "Add to home screen.",
             'music', "Random liked song. Empty Enter plays one.",
             'music song', "Song by name.",
-            'list', "Randomized songs.",
+            'list', "Previews randomized songs.",
             'liked', "100 newest liked.",
             'changelog', "Site updates.",
             'rick', "Type and find out.",
@@ -243,7 +243,7 @@ const commands = {
     },
     kali: function() {
         imagePath = `images/kali-0-min.png`;
-        let html = "<p style='text-align: justify;'>That's my cat Kali Linux:</p>"
+        let html = "<p style='text-align: justify;'>That's my cat Kali Linux</p>"
         return html + `<img class='kaliPhoto' src='${imagePath}' alt='Kali Photo' width='150' height='250' style='margin-top: 10px; margin-bottom: 10px; border-radius:12px;'><br>`;
     }
 };
@@ -1795,7 +1795,7 @@ function endSlowCommandWait(wait) {
 async function playRandomLikedSong() {
     pauseEveryPlayer();
     const slot = document.createElement('div');
-    slot.appendChild(document.createTextNode('Random Liked Song:\n'));
+    slot.innerHTML = '<div class="commandMessage">Random Liked Song:</div>';
     const row = document.createElement('div');
     row.className = 'musicPlay';
     const host = document.createElement('div');
@@ -2748,7 +2748,7 @@ async function renderPlayedMusic() {
 function markupPlayedList(state, total) {
     const rows = orderedPlayedRows(state);
     const totalLabel = total ? String(total) : '?';
-    const heading = '<div class="trackHeading"><span>Randomized songs</span><span class="trackCount">' + rows.length + '/' + escapeHtml(totalLabel) + '</span></div>';
+    const heading = '<div class="trackHeading"><span>Previews randomized songs</span><span class="trackCount">' + rows.length + '/' + escapeHtml(totalLabel) + '</span></div>';
     if (!rows.length) return '<div class="musicList trackBlock">' + heading + '<p class="trackEmpty">None yet.</p></div>';
     const keepCurrent = currentMusicTrackId() === rows[0].id;
     if (!keepCurrent) pauseEveryPlayer();
@@ -2794,25 +2794,25 @@ async function firebaseJsonUrl(base) {
 
 async function clearPlayedMusic() {
     if (typeof SiteSession === 'undefined' || !SiteSession.isOperator()) {
-        return 'Only Lucas can clear the randomized songs.\nUse login.';
+        return 'Only Lucas can clear the previews randomized songs.\nUse login.';
     }
     const response = await fetch(await firebaseJsonUrl(PLAYED_MUSIC_URL), { method: 'DELETE' });
-    if (!response.ok) return "Couldn't clear the randomized songs.";
+    if (!response.ok) return "Couldn't clear the previews randomized songs.";
     playedMusicState = emptyPlayedState();
     localStorage.removeItem('playedPositions');
     localStorage.removeItem('playedPositions:lucas');
-    return 'Randomized songs cleared.';
+    return 'Previews randomized songs cleared.';
 }
 
 async function clearVisitorMusic() {
     if (typeof SiteSession === 'undefined' || !SiteSession.isOperator()) {
-        return 'Only Lucas can clear visitor randomized songs.\nUse login.';
+        return 'Only Lucas can clear visitor previews randomized songs.\nUse login.';
     }
     const response = await fetch(await firebaseJsonUrl(VISITOR_MUSIC_URL), { method: 'DELETE' });
-    if (!response.ok) return "Couldn't clear visitor randomized songs.";
+    if (!response.ok) return "Couldn't clear visitor previews randomized songs.";
     localStorage.removeItem('playedPositions:visitor');
     if (musicStoreKey === VISITOR_MUSIC_URL) playedMusicState = emptyPlayedState();
-    return 'Visitor randomized songs cleared.';
+    return 'Visitor previews randomized songs cleared.';
 }
 
 async function renderLikedSongs() {
