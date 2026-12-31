@@ -743,9 +743,11 @@ test('changelog renders versions, sections, and items', async () => {
 test('the changelog records list playback and single-song changes', () => {
     const changelog = fs.readFileSync(path.join(root, 'changelog.md'), 'utf8');
     const top = changelog.split(/^## /m)[1];
-    assert.match(top, /^2\.15\.7 - 2026-12-31/);
-    assert.match(top, /corners of the MP4 body are now rounded/);
-    assert.match(top, /twice as large/);
+    assert.match(top, /^2\.15\.8 - 2026-12-31/);
+    assert.match(top, /top and bottom outer corners of the MP4 body are square again/);
+    assert.match(top, /rounded shoulders in the middle/);
+    assert.match(changelog, /corners of the MP4 body are now rounded/);
+    assert.match(changelog, /twice as large/);
     assert.match(changelog, /dark gray edge under the silver frame/);
     assert.match(changelog, /changelog.*nicely formatted.*same highlight/);
     assert.match(changelog, /Incorrect password.*same highlight/);
@@ -2039,8 +2041,8 @@ test('the phone opens on the command wheel and typing brings the keys back', asy
         assert.match(css, /data-command="changelog"[^}]*font-size: calc\(var\(--wheel\) \* \.040\)/s);
         assert.match(css, /\.output img\.kaliPhoto \{[^}]*width: 110px/);
         assert.match(css, /:root \{[^}]*color-scheme: dark/);
-        assert.match(css, /html \{[^}]*background: #0e1013/);
-        assert.match(css, /body \{[^}]*border-radius: 44px;/s);
+        assert.match(css, /html \{[^}]*background: #262b32/);
+        assert.doesNotMatch(css, /body \{[^}]*border-radius: 44px;/s);
         assert.match(css, /\.mobile-keyboard \{[^}]*border-radius: 44px 44px 0 0;/s);
         assert.doesNotMatch(css, /mobile-wheel-more/);
         assert.match(css, /--wheel: min\(84vw, 46dvh, 360px\)/);

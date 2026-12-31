@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.15.8 - 2026-12-31
+
+### Changed
+- On a phone, the top and bottom outer corners of the MP4 body are square again, while the rounded shoulders in the middle, where the screen half meets the click wheel half, stay as they are.
+
 ## 2.15.7 - 2026-12-31
 
 ### Changed

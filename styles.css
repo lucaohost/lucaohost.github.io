@@ -1157,13 +1157,11 @@ body.is-commandLocked .mobile-keyboard {
 
 @media (max-width: 768px) {
     html {
-        background: #0e1013;
+        background: #262b32;
     }
     body {
         background: linear-gradient(160deg, #565d66 0%, #343a42 34%, #22262c 68%, #454c55 100%);
         background-color: #262b32;
-        border-radius: 44px;
-        box-shadow: inset 0 0 0 1px rgba(255,255,255,.10), inset 0 1px 0 rgba(255,255,255,.22);
     }
     .terminal {
         border-radius: 22px;
