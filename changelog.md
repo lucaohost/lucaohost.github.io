@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.15.5 - 2026-12-31
+
+### Changed
+- The `changelog` command is now nicely formatted, with each version in the same highlight as other system messages, clear section labels, bulleted items and command names set apart.
+
+### Fixed
+- `Incorrect password.` after a failed `login` now appears inside the same highlight as the other system messages.
+
 ## 2.15.4 - 2026-12-31
 
 ### Fixed

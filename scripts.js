@@ -777,18 +777,18 @@ function submitTerminalPassword(secret) {
     passwordDraft = '';
     clearCommand();
     if (!secret) {
-        appendOutput('Login cancelled.');
+        appendOutput(highlightSystemResponse('Login cancelled.'));
         return;
     }
     if (typeof SiteSession === 'undefined') {
-        appendOutput('Auth indisponível.');
+        appendOutput(highlightSystemResponse('Auth indisponível.'));
         return;
     }
     SiteSession.signIn('lucas', secret).then(function () {
-        appendOutput('Signed in as lucas' + SiteSession.DOMAIN);
+        appendOutput(highlightSystemResponse('Signed in as lucas' + SiteSession.DOMAIN));
         syncTerminalIdentity();
     }).catch(function (err) {
-        appendOutput((err && err.message) || 'Could not sign in.');
+        appendOutput(highlightSystemResponse(escapeHtml((err && err.message) || 'Could not sign in.')));
     });
 }
 
@@ -1352,7 +1352,7 @@ function bindMobileKeyboard() {
                 awaitingPassword = false;
                 passwordDraft = '';
                 clearCommand();
-                appendOutput('Login cancelled.');
+                appendOutput(highlightSystemResponse('Login cancelled.'));
             }
             if (awaitingSongName) {
                 awaitingSongName = false;
@@ -3489,13 +3489,18 @@ async function renderChangelog() {
     const response = await fetch('changelog.md', { cache: 'no-cache' });
     if (!response.ok) throw new Error('changelog');
     const markdown = await response.text();
+    const inline = function (text) {
+        return escapeHtml(text)
+            .replace(/`([^`]+)`/g, '<code class="changelogCode">$1</code>')
+            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    };
     const html = markdown.split(/\r?\n/).map(function (line) {
-        if (line.indexOf('## ') === 0) return '<div class="changelogVersion">' + escapeHtml(line.slice(3)) + '</div>';
-        if (line.indexOf('### ') === 0) return '<div class="changelogSection">' + escapeHtml(line.slice(4)) + '</div>';
-        if (line.indexOf('- ') === 0) return '<div class="changelogItem">' + escapeHtml(line.slice(2)) + '</div>';
-        if (line.indexOf('# ') === 0) return '<div>' + escapeHtml(line.slice(2)) + '</div>';
+        if (line.indexOf('## ') === 0) return '<div class="changelogVersion commandMessage">' + inline(line.slice(3)) + '</div>';
+        if (line.indexOf('### ') === 0) return '<div class="changelogSection">' + inline(line.slice(4)) + '</div>';
+        if (line.indexOf('- ') === 0) return '<div class="changelogItem">' + inline(line.slice(2)) + '</div>';
+        if (line.indexOf('# ') === 0) return '<div class="changelogTitle">' + inline(line.slice(2)) + '</div>';
         if (!line.trim()) return '';
-        return '<div>' + escapeHtml(line) + '</div>';
+        return '<div class="changelogItem">' + inline(line) + '</div>';
     }).join('');
     return '<div class="changelogText">' + html + '</div>';
 }

@@ -736,14 +736,17 @@ test('changelog renders versions, sections, and items', async () => {
         assert.equal(output(page).querySelector('.changelogVersion').textContent, '9.9.9 - 2026-01-01');
         assert.equal(output(page).querySelector('.changelogSection').textContent, 'Added');
         assert.equal(output(page).querySelector('.changelogItem').textContent, 'Example item');
+        assert.equal(output(page).querySelector('.changelogVersion').classList.contains('commandMessage'), true);
     });
 });
 
 test('the changelog records list playback and single-song changes', () => {
     const changelog = fs.readFileSync(path.join(root, 'changelog.md'), 'utf8');
     const top = changelog.split(/^## /m)[1];
-    assert.match(top, /^2\.15\.4 - 2026-12-31/);
-    assert.match(top, /tgif.*countdown.*inside the same blue highlight/);
+    assert.match(top, /^2\.15\.5 - 2026-12-31/);
+    assert.match(top, /changelog.*nicely formatted.*same highlight/);
+    assert.match(top, /Incorrect password.*same highlight/);
+    assert.match(changelog, /tgif.*countdown.*inside the same blue highlight/);
     assert.match(changelog, /only when the finger crosses into the next quadrant/);
     assert.match(changelog, /lightly highlighted/);
     assert.match(changelog, /no longer has the green terminal cursor/);
@@ -1437,6 +1440,7 @@ test('a wrong terminal password says it is incorrect and does not describe its s
         await runCommand(page, 'no');
         await delay(20);
         assert.equal(output(page).lastElementChild.textContent, 'Incorrect password.');
+        assert.equal(output(page).lastElementChild.querySelector('.commandMessage').textContent, 'Incorrect password.');
         await runCommand(page, 'login');
         await runCommand(page, 'bola');
         await delay(20);

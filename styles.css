@@ -729,18 +729,50 @@ body.is-commandLocked .mobile-keyboard {
     color: #4CAF50;
 }
 
+.changelogText {
+    line-height: 1.45;
+}
+
+.changelogTitle {
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
 .changelogVersion {
     color: #4CAF50;
     margin-top: 14px;
 }
 
 .changelogSection {
-    margin-top: 6px;
+    margin: 8px 0 4px;
     color: #b7d7b8;
+    font-size: .85em;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
 }
 
 .changelogItem {
-    padding-left: 12px;
+    position: relative;
+    margin: 3px 0;
+    padding-left: 16px;
+}
+
+.changelogItem::before {
+    content: '•';
+    position: absolute;
+    left: 2px;
+    color: #4CAF50;
+    font-weight: 700;
+}
+
+.changelogCode {
+    font: inherit;
+    padding: 0 4px;
+    border-radius: 4px;
+    background: rgba(76, 175, 80, .16);
+    color: #c8f7c5;
 }
 
 .input-mirror,
@@ -1143,6 +1175,12 @@ body.is-commandLocked .mobile-keyboard {
         border-left-color: #8fe3ff;
         background: rgba(125, 190, 255, .14);
         color: #ffffff;
+    }
+    .changelogSection { color: #8fe3ff; }
+    .changelogItem::before { color: #8fe3ff; }
+    .changelogCode {
+        background: rgba(125, 190, 255, .20);
+        color: #dff4ff;
     }
     .mobile-caret { background: #8fe3ff; }
     .commandRun { color: #ffffff; }
