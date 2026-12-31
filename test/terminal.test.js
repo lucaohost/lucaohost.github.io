@@ -737,8 +737,8 @@ test('changelog renders versions, sections, and items', async () => {
 test('the changelog records list playback and single-song changes', () => {
     const changelog = fs.readFileSync(path.join(root, 'changelog.md'), 'utf8');
     const top = changelog.split(/^## /m)[1];
-    assert.match(top, /^2\.12\.1 - 2026-12-30/);
-    assert.match(top, /MP4 reference/);
+    assert.match(top, /^2\.12\.2 - 2026-12-30/);
+    assert.match(top, /lighter blue/);
     assert.match(changelog, /volume bar/);
     assert.match(changelog, /natural key proportions/);
     assert.match(changelog, /previews randomized songs/);
@@ -1457,7 +1457,7 @@ test('a visitor stores music apart from Lucas and cannot clear his list', async 
         assert.equal(await radioHref(page), songRadioHref('a', 'radio-a'));
         page.fetches.length = 0;
         await runCommand(page, 'clear music');
-        assert.equal(output(page).lastElementChild.textContent, 'Only Lucas can clear the previews randomized songs.\nUse login.');
+        assert.equal(output(page).lastElementChild.textContent, 'Only Lucas can clear the previews randomized songs.Use login.');
         await runCommand(page, 'clear visitor music');
         assert.equal(page.fetches.some((entry) => entry.method === 'DELETE'), false);
     });
@@ -1670,7 +1670,7 @@ test('previous music consumes the top of the previous randomized songs stack', a
     }, async (page) => {
         await runCommand(page, 'previous music');
         await delay(30);
-        assert.match(output(page).textContent, /Previous Song:/);
+        assert.match(output(page).textContent, /Previous Song/); assert.doesNotMatch(output(page).textContent, /Previous Song:/);
         const hosts = [...output(page).querySelectorAll('.spotifyHost')];
         assert.equal(hosts[hosts.length - 1].dataset.spotifyUri, 'spotify:track:b');
         const stackPut = page.fetches.find((entry) => entry.method === 'PUT' && entry.href.includes('visitorMusic/stack.json'));
@@ -1825,7 +1825,7 @@ test('install asks the browser to add the site, and explains it on an iPhone', a
         output(page).replaceChildren();
         usePhone(page);
         await runCommand(page, 'install');
-        assert.match(output(page).textContent, /Automatic install is desktop only\. On mobile: Share, then Add to Home Screen\./);
+        assert.match(output(page).textContent, /Automatic install is desktop only\. On mobile, Share, then Add to Home Screen\./); assert.ok(output(page).querySelector('.commandMessage'));
         assert.equal(prompted, 1);
     });
 });
@@ -1971,7 +1971,7 @@ test('the close button closes the tab the same way exit does', async () => {
         assert.equal(page.window.location.href, before);
         assert.equal(before.includes('about:blank'), false);
         await delay(400);
-        assert.match(output(page).textContent, /browser would not let this tab close itself\. Close it manually\./);
+        assert.match(output(page).textContent, /browser didn't allow closing this tab\. Please close it manually\./);
     });
 });
 
@@ -2001,10 +2001,12 @@ test('the phone opens on the command wheel and typing brings the keys back', asy
         assert.match(css, /\.mobile-command-wheel \{[^}]*border-radius: 50%/);
         assert.match(css, /\.mobile-command-wheel \{[^}]*background: radial-gradient\(circle at 50% 38%, #ffffff/);
         assert.match(css, /\.mobile-command-wheel::before \{[^}]*box-shadow: inset/);
-        assert.match(css, /\.mp4-icon \{[^}]*width: calc\(var\(--wheel\) \* \.115\)/);
-        assert.match(css, /\.mp4-play-icon \{[^}]*width: calc\(var\(--wheel\) \* \.15\)/);
-        assert.match(css, /\.mp4-control \{[^}]*font-weight: 300/);
+        assert.match(css, /\.mp4-icon \{[^}]*width: calc\(var\(--wheel\) \* \.150\)/);
+        assert.match(css, /\.mp4-play-icon \{[^}]*width: calc\(var\(--wheel\) \* \.195\)/);
+        assert.match(css, /\.mp4-control \{[^}]*font-weight: 600/);
         assert.match(css, /\.output img\.rickGif \{[^}]*width: min\(52vw, 190px\)/);
+        assert.match(css, /\.output a \{[^}]*color: #bfe9ff/);
+        assert.match(css, /data-command="changelog"[^}]*font-size: calc\(var\(--wheel\) \* \.040\)/s);
         assert.match(css, /\.output img\.kaliPhoto \{[^}]*width: 110px/);
         assert.match(css, /:root \{[^}]*color-scheme: dark/);
         assert.match(css, /html \{[^}]*background: #262b32/);

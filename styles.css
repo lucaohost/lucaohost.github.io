@@ -1162,7 +1162,7 @@ body.is-commandLocked .mobile-keyboard {
         color: #eaf6ff;
     }
     .terminal-body { scrollbar-color: #7db8e8 transparent; }
-    .path, .trackCount, .changelogVersion { color: #8fe3ff; }
+    .path, .trackCount, .changelogVersion { color: #bfe9ff; }
     .trackHeading, .commandMessage {
         border-left-color: #8fe3ff;
         background: rgba(125, 190, 255, .14);
@@ -1170,6 +1170,15 @@ body.is-commandLocked .mobile-keyboard {
     }
     .mobile-caret { background: #8fe3ff; }
     .commandRun { color: #ffffff; }
+    .output a {
+        color: #bfe9ff;
+        font-weight: 700;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+    .output a:hover,
+    .output a:focus-visible,
+    .output a:active { color: #ffffff; }
     .mobile-keyboard {
         --wheel: min(74vw, 292px);
         height: calc(var(--wheel) + 82px + env(safe-area-inset-bottom));
@@ -1283,17 +1292,17 @@ body.is-commandLocked .mobile-keyboard {
         background: rgba(29, 95, 168, .55);
     }
     .socialName { color: #ffffff; }
-    .socialHandle { color: #c7e6ff; }
+    .socialHandle { color: #d6f2ff; }
     .shareTitle { color: #ffffff; }
-    .shareUrl { color: #c7e6ff; }
+    .shareUrl { color: #d6f2ff; }
     .helpGrid { gap: 5px; margin: 8px 0; }
     .helpItem { padding: 6px 8px; }
     .helpDesc { font-size: 11px; }
     .mobile-keyboard .mp4-control {
         color: #7d8083;
         font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-        font-size: calc(var(--wheel) * .058);
-        font-weight: 300;
+        font-size: calc(var(--wheel) * .062);
+        font-weight: 600;
         letter-spacing: .14em;
         text-indent: .14em;
     }
@@ -1316,9 +1325,16 @@ body.is-commandLocked .mobile-keyboard {
     }
     .mp4-icon {
         display: block;
-        width: calc(var(--wheel) * .115);
+        margin: 0 auto;
+        width: calc(var(--wheel) * .150);
         height: auto;
         fill: #55585b;
+    }
+    .mobile-keyboard .mobile-command[data-command="changelog"],
+    .mobile-keyboard .mobile-command[data-command="music song"],
+    .mobile-keyboard .mobile-command[data-command="lucaohost"] {
+        font-size: calc(var(--wheel) * .040);
+        letter-spacing: 0;
     }
     .volume-symbol { display: none; font-size: 28px; font-weight: 300; letter-spacing: 0; }
     .mobile-command-wheel[data-volume-mode="on"] .mp4-icon { display: none; }
@@ -1329,7 +1345,8 @@ body.is-commandLocked .mobile-keyboard {
     }
     .mp4-play-icon {
         display: block;
-        width: calc(var(--wheel) * .15);
+        margin: 0 auto;
+        width: calc(var(--wheel) * .195);
         height: auto;
         fill: #55585b;
     }

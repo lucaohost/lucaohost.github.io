@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.12.2 - 2026-12-30
+
+### Fixed
+- On a phone, links in the output, like `Rickrolled` in `rick`, the changelog version and date, and the other bluish text on the blue LCD screen are a much lighter blue, with links underlined, so they stay easy to read.
+- On a phone, `MENU` and `VOL` lettering is bolder like the MP4 photo, and the previous, next and play and pause icons are about 30% larger and centered.
+- System responses like `logout`, `install` and `tgif` get the same soft heading highlight as `list`, and system headings no longer end with a colon.
+- On a phone, long wheel labels like `changelog`, `music song` and `lucaohost` use smaller text so they no longer crowd the center button.
+
 ## 2.12.1 - 2026-12-30
 
 ### Changed

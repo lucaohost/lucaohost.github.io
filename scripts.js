@@ -110,16 +110,16 @@ installMobileInput();
 const terminalOutput = document.getElementById('output');
 const cli = document.getElementById('cli');
 const commands = {
-    whoami: "<p style='text-align: justify;'>Lucas: Hello, I am a software engineer from Brazil and I really enjoy solving problems with technology.</p>",
+    whoami: "<p style='text-align: justify;'>Lucas, hello, I am a software engineer from Brazil and I really enjoy solving problems with technology.</p>",
     github: "<a href='https://github.com/lucaohost' target='_blank'>https://github.com/lucaohost</a>",
     linkedin: "<a href='https://linkedin.com/in/lucas-reginatto-de-lima' target='_blank'>https://linkedin.com/lucaohost</a>",
     spotify: "<a href='https://open.spotify.com/user/blood.dota' target='_blank'>https://spotify.com/lucaohost</a>",
     instagram: "<a href='https://instagram.com/lucaohost' target='_blank'>https://instagram.com/lucaohost</a>",
     twitter: "<a href='https://twitter.com/lucaohost' target='_blank'>https://twitter.com/lucaohost</a>",
     share: '<button type="button" class="shareButton"><span class="shareIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6.2" cy="12" r="2.15" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17.2" cy="6.6" r="2.15" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17.2" cy="17.4" r="2.15" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.2 11.1 15.1 7.6M8.3 13.1l6.7 3.2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span><span class="shareCopy"><span class="shareTitle">Share this site</span><span class="shareUrl">lucaohost.github.io</span></span></button>',
-    rmy: "Random Music on Youtube:\n<a href='https://lucaohost.github.io/rmy' target='_blank'>https://lucaohost.github.io/rmy</a>",
-    rms: "Random Music on Spotify:\n<a href='https://lucaohost.github.io/rms' target='_blank'>https://lucaohost.github.io/rms</a>",
-    rmym: "Random Music on Youtube Music:\n<a href='https://lucaohost.github.io/rmym' target='_blank'>https://lucaohost.github.io/rmym</a>",
+    rmy: "Random Music on Youtube\n<a href='https://lucaohost.github.io/rmy' target='_blank'>https://lucaohost.github.io/rmy</a>",
+    rms: "Random Music on Spotify\n<a href='https://lucaohost.github.io/rms' target='_blank'>https://lucaohost.github.io/rms</a>",
+    rmym: "Random Music on Youtube Music\n<a href='https://lucaohost.github.io/rmym' target='_blank'>https://lucaohost.github.io/rmym</a>",
     youtube: "<a href='https://youtube.com/@lucasreginatto721' target='_blank'>https://youtube.com/lucaohost</a>",
     lucaohost: "<p style='text-align: justify;'>Lucão is my Brazilian nickname, lucaohost is a programmer's joke since sounds like <a class='localhostExplanation'>localhost</a>.</p>",
     'localhost?': "<p style='text-align: justify;'><a href='https://en.wikipedia.org/wiki/Localhost' target='_blank'>localhost</a> is the local computer’s hostname, resolving to IP 127.0.0.1.</p>",
@@ -135,7 +135,7 @@ const commands = {
             return '<li><a class="socialLink" href="' + row[1] + '" target="_blank" rel="noopener"><img src="' + row[3] + '" alt="" width="28" height="28"><span class="socialCopy"><span class="socialName">' + row[0] + '</span><span class="socialHandle">' + row[2] + '</span></span></a></li>';
         }).join('') + '</ul>';
     },
-    snooker: "Snooker Scoreboard:\n<a href='https://lucaohost.github.io/snooker' target='_blank'>https://lucaohost.github.io/snooker</a>",
+    snooker: "Snooker Scoreboard\n<a href='https://lucaohost.github.io/snooker' target='_blank'>https://lucaohost.github.io/snooker</a>",
     clear: function() {
         pauseEveryPlayer();
         releaseSpotifyHosts();
@@ -342,9 +342,19 @@ function closeBrowserTab() {
     window.close();
     setTimeout(function () {
         if (!document.hidden) {
-            appendOutput('The browser would not let this tab close itself. Close it manually.');
+            appendOutput(highlightSystemResponse("The browser didn't allow closing this tab. Please close it manually."));
         }
     }, 350);
+}
+
+
+function highlightSystemResponse(html) {
+    if (typeof html !== 'string' || !html.trim()) return html;
+    if (/commandMessage|trackHeading|helpGrid|socialList|shareButton|changelogText|rickGif|kaliPhoto|spotifyHost/.test(html)) return html;
+    const split = html.split(/\n|<br\s*\/?>/i);
+    const heading = split[0].replace(/:\s*$/, '');
+    const rest = split.slice(1).join('\n');
+    return '<div class="commandMessage">' + heading + '</div>' + rest;
 }
 
 async function processCommand(input) {
@@ -377,22 +387,22 @@ async function processCommand(input) {
                 : (typeof commands[command] === 'function' ? commands[command]() : commands[command]);
             const html = result instanceof Promise ? await result : result;
             endSlowCommandWait(wait);
-            if (html !== undefined) appendOutput(html);
+            if (html !== undefined) appendOutput(highlightSystemResponse(html));
             if (runner === 'music-search' || command === 'rick' || command === 'music' || command === 'liked' || command === 'list' || command === 'next music' || command === 'previous music') {
                 showSpotifyIframe();
             }
         } catch (error) {
             endSlowCommandWait(wait);
-            appendOutput(`Command "${escapeHtml(input)}" failed.\n${commands.helpDesc}`);
+            appendOutput(highlightSystemResponse(`Command "${escapeHtml(input)}" failed.\n${commands.helpDesc}`));
         }
         addEvents(runner === 'music-search' ? 'music' : command);
     } else {
         const corrected = correctCommandTypo(input);
         if (corrected) {
-            appendOutput('I think you meant "' + escapeHtml(corrected) + '". Running it…');
+            appendOutput(highlightSystemResponse('I think you meant "' + escapeHtml(corrected) + '". Running it…'));
             return processCommand(corrected);
         }
-        appendOutput(`Command "${escapeHtml(input)}" not found.\n${commands.helpDesc}`);
+        appendOutput(highlightSystemResponse(`Command "${escapeHtml(input)}" not found.\n${commands.helpDesc}`));
     }
 }
 
@@ -822,7 +832,7 @@ function onEnter(event) {
             var secret = passwordDraft;
             passwordDraft = '';
             awaitingPassword = false;
-            appendOutput('<span class="path">Password:</span> ' + (secret ? '••••' : ''));
+            appendOutput('<span class="path">Password</span> ' + (secret ? '••••' : ''));
             clearCommand();
             submitTerminalPassword(secret);
             return;
@@ -951,9 +961,9 @@ function installSite() {
     if (standalone || window.navigator.standalone) return 'This site is already on your home screen.';
     if (isMobileCli()) {
         if (/iphone|ipad|ipod/i.test(navigator.userAgent || '')) {
-            return 'Automatic install is desktop only. On mobile: Share, then Add to Home Screen.';
+            return 'Automatic install is desktop only. On mobile, Share, then Add to Home Screen.';
         }
-        return 'Automatic install is desktop only. On mobile: browser menu, then Install app or Add to Home Screen.';
+        return 'Automatic install is desktop only. On mobile, browser menu, then Install app or Add to Home Screen.';
     }
     if (deferredInstall && typeof deferredInstall.prompt === 'function') {
         const pending = deferredInstall;
@@ -970,7 +980,7 @@ function installSite() {
         });
     }
     if (/iphone|ipad|ipod/i.test(navigator.userAgent || '')) {
-        return 'On iPhone or iPad: tap Share, then Add to Home Screen.';
+        return 'On iPhone or iPad, tap Share, then Add to Home Screen.';
     }
     return 'Open the browser menu and choose Install app or Add to Home Screen.';
 }
@@ -1547,7 +1557,7 @@ async function playPreviousMusic() {
     if (!ids.length) {
         if (playbackHistoryIndex <= 0) return 'No previous song yet.';
         playbackHistoryIndex -= 1;
-        playHistoryTrack(playbackHistory[playbackHistoryIndex], 'Previous Song:');
+        playHistoryTrack(playbackHistory[playbackHistoryIndex], 'Previous Song');
         return;
     }
     const trackId = ids.shift();
@@ -1555,13 +1565,13 @@ async function playPreviousMusic() {
     writeMusicJson((state.storeUrl || musicStoreUrl()) + '/stack.json', 'PUT', ids.length ? ids : ['']).catch(function () {});
     playbackHistory = ['spotify:track:' + trackId];
     playbackHistoryIndex = 0;
-    playHistoryTrack(playbackHistory[0], 'Previous Song:');
+    playHistoryTrack(playbackHistory[0], 'Previous Song');
 }
 
 function playNextMusic() {
     if (playbackHistoryIndex >= 0 && playbackHistoryIndex < playbackHistory.length - 1) {
         playbackHistoryIndex += 1;
-        playHistoryTrack(playbackHistory[playbackHistoryIndex], 'Next Song:');
+        playHistoryTrack(playbackHistory[playbackHistoryIndex], 'Next Song');
         return;
     }
     return playRandomLikedSong();
@@ -1919,7 +1929,7 @@ function endSlowCommandWait(wait) {
 async function playRandomLikedSong() {
     pauseEveryPlayer();
     const slot = document.createElement('div');
-    slot.innerHTML = '<div class="commandMessage">Random Liked Song:</div>';
+    slot.innerHTML = '<div class="commandMessage">Random Liked Song</div>';
     const row = document.createElement('div');
     row.className = 'musicPlay';
     const host = document.createElement('div');
@@ -3356,7 +3366,7 @@ function buildTgifMsg(days, hours, minutes, seconds) {
             return `It's Sunday, take a good rest.<br>Tomorrow, we restart the countdown.`;
         break;
     }
-    let message = `Thank God It's Friday in:\n`;
+    let message = `Thank God It's Friday in\n`;
     if (days > 0) {
         message += `${days}d`;
     }
