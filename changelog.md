@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.15.3 - 2026-12-31
+
+### Fixed
+- On a phone, spinning the click wheel now swaps command pages only when the finger crosses into the next quadrant, never while dragging inside the same quadrant. The quadrant under the finger is lightly highlighted in the same MP4 blue while the ring is held.
+
 ## 2.15.2 - 2026-12-31
 
 ### Changed

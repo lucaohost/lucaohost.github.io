@@ -742,8 +742,10 @@ test('changelog renders versions, sections, and items', async () => {
 test('the changelog records list playback and single-song changes', () => {
     const changelog = fs.readFileSync(path.join(root, 'changelog.md'), 'utf8');
     const top = changelog.split(/^## /m)[1];
-    assert.match(top, /^2\.15\.2 - 2026-12-31/);
-    assert.match(top, /no longer has the green terminal cursor/);
+    assert.match(top, /^2\.15\.3 - 2026-12-31/);
+    assert.match(top, /only when the finger crosses into the next quadrant/);
+    assert.match(top, /lightly highlighted/);
+    assert.match(changelog, /no longer has the green terminal cursor/);
     assert.match(changelog, /MP4 click wheel/);
     assert.match(changelog, /quadrant divisions/);
     assert.match(changelog, /dragging a finger around the outer ring/);
@@ -2166,40 +2168,44 @@ test('dragging around the outer ring spins the wheel pages', async () => {
         };
 
         assert.deepEqual(visible(), ['menu-cycle', 'next', 'volume', 'previous']);
-        // Clockwise 90 degrees from the top: two 45 degree steps forward,
-        // and the MENU command under the starting finger never fires.
+        // Clockwise from the top quadrant into the right quadrant: one
+        // page forward, and the MENU command under the starting finger
+        // never fires.
         spin(-90, 0, panel.querySelector('[data-wheel-action="menu-cycle"]'));
-        assert.equal(wheel.dataset.wheelPage, '2');
-        assert.deepEqual(visible(), ['menu-cycle', 'whoami', 'rick', 'social']);
+        assert.equal(wheel.dataset.wheelPage, '1');
+        assert.deepEqual(visible(), ['menu-cycle', 'list', 'liked', 'music song']);
         assert.equal(wheel.classList.contains('is-spinning'), false);
+        assert.equal(wheel.dataset.activeQuadrant, undefined);
         // The ghost click after the drag must not run a command.
         panel.querySelector('[data-command="rick"]').click();
         assert.equal(output(page).querySelector('.rickGif'), null);
         await delay(750);
 
-        // Counterclockwise 45 degrees goes one page back.
-        spin(0, -45);
-        assert.equal(wheel.dataset.wheelPage, '1');
-        assert.deepEqual(visible(), ['menu-cycle', 'list', 'liked', 'music song']);
+        // Counterclockwise back into the top quadrant goes one page back.
+        spin(0, -90);
+        assert.equal(wheel.dataset.wheelPage, '0');
+        assert.deepEqual(visible(), ['menu-cycle', 'next', 'volume', 'previous']);
         await delay(750);
 
-        // A full clockwise turn is eight steps, wrapping past the last page.
+        // A full clockwise turn crosses four quadrants, so four pages.
         spin(-90, 270);
-        assert.equal(wheel.dataset.wheelPage, '2');
+        assert.equal(wheel.dataset.wheelPage, '4');
         await delay(750);
 
-        // A short drag under the step threshold changes nothing and does
+        // A short drag inside the top quadrant changes nothing and does
         // not fire the command it started on.
         spin(-90, -65, panel.querySelector('[data-wheel-action="menu-cycle"]'));
-        assert.equal(wheel.dataset.wheelPage, '2');
+        assert.equal(wheel.dataset.wheelPage, '4');
         await delay(750);
 
         // A plain tap on the ring still runs its command on release.
         const menu = panel.querySelector('[data-wheel-action="menu-cycle"]');
         menu.dispatchEvent(pointer('pointerdown', -90));
-        assert.equal(wheel.dataset.wheelPage, '2');
+        assert.equal(wheel.dataset.wheelPage, '4');
+        assert.equal(wheel.dataset.activeQuadrant, 'top');
         menu.dispatchEvent(pointer('pointerup', -90));
-        assert.equal(wheel.dataset.wheelPage, '3');
+        assert.equal(wheel.dataset.wheelPage, '5');
+        assert.equal(wheel.dataset.activeQuadrant, undefined);
         await delay(750);
 
         // Starting on the center never spins, however far the finger goes.
@@ -2208,10 +2214,29 @@ test('dragging around the outer ring spins the wheel pages', async () => {
         center.dispatchEvent(pointer('pointermove', 0, 120));
         center.dispatchEvent(pointer('pointermove', 90, 120));
         center.dispatchEvent(pointer('pointerup', 90, 120));
-        assert.equal(wheel.dataset.wheelPage, '3');
+        assert.equal(wheel.dataset.wheelPage, '5');
         await delay(80);
+
+        // Travel inside one quadrant never swaps the page, however far
+        // the finger goes, and that quadrant stays lightly highlighted.
+        wheel.dispatchEvent(pointer('pointerdown', -30));
+        assert.equal(wheel.dataset.activeQuadrant, 'right');
+        wheel.dispatchEvent(pointer('pointermove', 0));
+        wheel.dispatchEvent(pointer('pointermove', 30));
+        assert.equal(wheel.dataset.wheelPage, '5');
+        assert.equal(wheel.dataset.activeQuadrant, 'right');
+        wheel.dispatchEvent(pointer('pointerup', 30));
+        assert.equal(wheel.dataset.activeQuadrant, undefined);
+        await delay(750);
+
+        // Crossing a diagonal seam into the next quadrant is the swap,
+        // even when the finger only travelled a few degrees to get there.
+        spin(-50, -40);
+        assert.equal(wheel.dataset.wheelPage, '6');
 
         const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
         assert.match(css, /\.mobile-command-wheel \{[^}]*touch-action: none/);
+        assert.match(css, /data-active-quadrant="right"[^}]*--active-quadrant-start: 45deg/);
+        assert.match(css, /conic-gradient\(from var\(--active-quadrant-start\), rgba\(20,121,201,\.11\) 0deg 90deg/);
     });
 });

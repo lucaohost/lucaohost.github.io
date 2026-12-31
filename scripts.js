@@ -1160,10 +1160,11 @@ function bindMobileKeyboard() {
     }
 
     const WHEEL_PAGES = 7;
+    const WHEEL_QUADRANTS = ['top', 'right', 'bottom', 'left'];
     // Dragging a finger around the outer ring spins through the command
-    // pages like the MP4 click wheel: every 45 degrees of travel swaps the
-    // page, clockwise forward and counterclockwise back.
-    const WHEEL_STEP = Math.PI / 4;
+    // pages like the MP4 click wheel. A page changes only when the finger
+    // crosses into the next quadrant, clockwise forward and
+    // counterclockwise back, never from travel inside one quadrant.
     let wheelGesture = null;
     let suppressWheelClickUntil = 0;
 
@@ -1183,6 +1184,18 @@ function bindMobileKeyboard() {
         const wheel = keyboard.querySelector('.mobile-command-wheel');
         if (!wheel) return;
         setWheelPage(Number(wheel.dataset.wheelPage || 0) + (delta || 1));
+    }
+
+    // Quadrants are centered on MENU, the right command, the bottom
+    // command and the left command, with seams on the diagonals.
+    function wheelQuadrant(angle) {
+        const shifted = angle + Math.PI * 3 / 4;
+        const normalized = ((shifted % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        return Math.floor(normalized / (Math.PI / 2));
+    }
+
+    function markWheelQuadrant(wheel, quadrant) {
+        wheel.dataset.activeQuadrant = WHEEL_QUADRANTS[quadrant];
     }
 
     // Starts a possible spin when the finger lands on the outer ring, never
@@ -1211,12 +1224,13 @@ function bindMobileKeyboard() {
             startX: x,
             startY: y,
             lastAngle: Math.atan2(dy, dx),
-            accum: 0,
+            quadrant: wheelQuadrant(Math.atan2(dy, dx)),
             travel: 0,
             dragged: false,
             commandButton: commandButton && !commandButton.classList.contains('mobile-command-center') ? commandButton : null
         };
         if (wheelGesture.commandButton) wheelGesture.commandButton.classList.add('is-pressed');
+        markWheelQuadrant(wheel, wheelGesture.quadrant);
         wheel.classList.add('is-active');
         return true;
     }
@@ -1236,22 +1250,26 @@ function bindMobileKeyboard() {
         while (delta > Math.PI) delta -= Math.PI * 2;
         while (delta < -Math.PI) delta += Math.PI * 2;
         gesture.travel += Math.abs(delta);
-        gesture.accum += delta;
+        const wheel = keyboard.querySelector('.mobile-command-wheel');
+        const quadrant = wheelQuadrant(angle);
+        if (wheel) markWheelQuadrant(wheel, quadrant);
+        let quadrantDelta = quadrant - gesture.quadrant;
+        if (quadrantDelta > 2) quadrantDelta -= 4;
+        if (quadrantDelta < -2) quadrantDelta += 4;
+        if (Math.abs(quadrantDelta) === 2) quadrantDelta = delta < 0 ? -2 : 2;
+        if (quadrantDelta !== 0) {
+            gesture.quadrant = quadrant;
+            gesture.dragged = true;
+            if (gesture.commandButton) gesture.commandButton.classList.remove('is-pressed');
+            if (wheel) wheel.classList.add('is-spinning');
+            cycleWheelPage(quadrantDelta);
+            return true;
+        }
         if (!gesture.dragged
                 && (gesture.travel > 0.21 || Math.hypot(x - gesture.startX, y - gesture.startY) > 16)) {
             gesture.dragged = true;
             if (gesture.commandButton) gesture.commandButton.classList.remove('is-pressed');
-            const wheel = keyboard.querySelector('.mobile-command-wheel');
             if (wheel) wheel.classList.add('is-spinning');
-        }
-        if (!gesture.dragged) return true;
-        while (gesture.accum >= WHEEL_STEP - 0.001) {
-            gesture.accum -= WHEEL_STEP;
-            cycleWheelPage(1);
-        }
-        while (gesture.accum <= -WHEEL_STEP + 0.001) {
-            gesture.accum += WHEEL_STEP;
-            cycleWheelPage(-1);
         }
         return true;
     }
@@ -1261,7 +1279,10 @@ function bindMobileKeyboard() {
         if (!gesture || gesture.source !== source || gesture.id !== id) return false;
         wheelGesture = null;
         const wheel = keyboard.querySelector('.mobile-command-wheel');
-        if (wheel) wheel.classList.remove('is-spinning', 'is-active');
+        if (wheel) {
+            wheel.classList.remove('is-spinning', 'is-active');
+            delete wheel.dataset.activeQuadrant;
+        }
         if (gesture.commandButton) gesture.commandButton.classList.remove('is-pressed');
         // The click that follows a real tap or drag is a ghost of the same
         // finger. It must not run whatever ended up under it.
