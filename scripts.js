@@ -1159,17 +1159,117 @@ function bindMobileKeyboard() {
         return false;
     }
 
-    function cycleWheelPage() {
+    const WHEEL_PAGES = 7;
+    // Dragging a finger around the outer ring spins through the command
+    // pages like the MP4 click wheel: every 45 degrees of travel swaps the
+    // page, clockwise forward and counterclockwise back.
+    const WHEEL_STEP = Math.PI / 4;
+    let wheelGesture = null;
+    let suppressWheelClickUntil = 0;
+
+    function setWheelPage(page) {
         const wheel = keyboard.querySelector('.mobile-command-wheel');
         if (!wheel) return;
-        const pages = 7;
         setVolumeMode(false);
-        const next = (Number(wheel.dataset.wheelPage || 0) + 1) % pages;
+        const next = ((page % WHEEL_PAGES) + WHEEL_PAGES) % WHEEL_PAGES;
         wheel.dataset.wheelPage = String(next);
         wheel.querySelectorAll('.mobile-command[data-wheel-page]').forEach((button) => {
             button.hidden = Number(button.dataset.wheelPage) !== next;
         });
         keyboardTap();
+    }
+
+    function cycleWheelPage(delta) {
+        const wheel = keyboard.querySelector('.mobile-command-wheel');
+        if (!wheel) return;
+        setWheelPage(Number(wheel.dataset.wheelPage || 0) + (delta || 1));
+    }
+
+    // Starts a possible spin when the finger lands on the outer ring, never
+    // on the center button. The command under the finger is held back until
+    // release, so a drag can spin without firing it and a plain tap still
+    // runs it. Returns false when the point is not on the ring.
+    function startWheelGesture(source, id, x, y, commandButton) {
+        const wheel = keyboard.querySelector('.mobile-command-wheel');
+        if (!wheel || wheelGesture) return false;
+        const rect = wheel.getBoundingClientRect();
+        if (!rect.width || rect.width < 50) return false;
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = x - cx;
+        const dy = y - cy;
+        const radius = Math.hypot(dx, dy);
+        // Center button is 44% of the wheel across. Only the ring outside
+        // it spins, and only inside the wheel itself.
+        if (radius < rect.width * 0.235 || radius > rect.width * 0.52) return false;
+        wheelGesture = {
+            source: source,
+            id: id,
+            cx: cx,
+            cy: cy,
+            size: rect.width,
+            startX: x,
+            startY: y,
+            lastAngle: Math.atan2(dy, dx),
+            accum: 0,
+            travel: 0,
+            dragged: false,
+            commandButton: commandButton && !commandButton.classList.contains('mobile-command-center') ? commandButton : null
+        };
+        if (wheelGesture.commandButton) wheelGesture.commandButton.classList.add('is-pressed');
+        return true;
+    }
+
+    function moveWheelGesture(source, id, x, y) {
+        const gesture = wheelGesture;
+        if (!gesture || gesture.source !== source || gesture.id !== id) return false;
+        const dx = x - gesture.cx;
+        const dy = y - gesture.cy;
+        const radius = Math.hypot(dx, dy);
+        const angle = Math.atan2(dy, dx);
+        let delta = angle - gesture.lastAngle;
+        gesture.lastAngle = angle;
+        // Crossing the center or leaving the wheel makes the angle jump.
+        // Follow the finger without counting that stretch as spin.
+        if (radius < gesture.size * 0.20 || radius > gesture.size * 0.65) return true;
+        while (delta > Math.PI) delta -= Math.PI * 2;
+        while (delta < -Math.PI) delta += Math.PI * 2;
+        gesture.travel += Math.abs(delta);
+        gesture.accum += delta;
+        if (!gesture.dragged
+                && (gesture.travel > 0.21 || Math.hypot(x - gesture.startX, y - gesture.startY) > 16)) {
+            gesture.dragged = true;
+            if (gesture.commandButton) gesture.commandButton.classList.remove('is-pressed');
+            const wheel = keyboard.querySelector('.mobile-command-wheel');
+            if (wheel) wheel.classList.add('is-spinning');
+        }
+        if (!gesture.dragged) return true;
+        while (gesture.accum >= WHEEL_STEP - 0.001) {
+            gesture.accum -= WHEEL_STEP;
+            cycleWheelPage(1);
+        }
+        while (gesture.accum <= -WHEEL_STEP + 0.001) {
+            gesture.accum += WHEEL_STEP;
+            cycleWheelPage(-1);
+        }
+        return true;
+    }
+
+    function endWheelGesture(source, id, cancelled) {
+        const gesture = wheelGesture;
+        if (!gesture || gesture.source !== source || gesture.id !== id) return false;
+        wheelGesture = null;
+        const wheel = keyboard.querySelector('.mobile-command-wheel');
+        if (wheel) wheel.classList.remove('is-spinning');
+        if (gesture.commandButton) gesture.commandButton.classList.remove('is-pressed');
+        // The click that follows a real tap or drag is a ghost of the same
+        // finger. It must not run whatever ended up under it.
+        suppressWheelClickUntil = Date.now() + 700;
+        if (!cancelled && !gesture.dragged && gesture.commandButton) {
+            lastPointerInput = Date.now();
+            pressCommand(gesture.commandButton);
+        }
+        return true;
     }
 
     function setShift(on) {
@@ -1338,6 +1438,13 @@ function bindMobileKeyboard() {
         if (!isMobileCli() || event.button > 0) return;
         if (isSameTap('pointer', event.clientX, event.clientY)) { event.preventDefault(); return; }
         const commandButton = event.target.closest ? event.target.closest('[data-command], [data-wheel-action]') : null;
+        const onWheel = event.target.closest ? event.target.closest('.mobile-command-wheel') : null;
+        if (onWheel && startWheelGesture('pointer', event.pointerId, event.clientX, event.clientY, commandButton)) {
+            event.preventDefault();
+            sawPointer = true;
+            try { keyboard.setPointerCapture(event.pointerId); } catch (error) {}
+            return;
+        }
         if (commandButton && keyboard.contains(commandButton)) {
             event.preventDefault();
             sawPointer = true;
@@ -1358,12 +1465,31 @@ function bindMobileKeyboard() {
         pressKey(keyButton, true);
     });
 
-    keyboard.addEventListener('pointerup', finishPress);
-    keyboard.addEventListener('pointercancel', finishPress);
+    keyboard.addEventListener('pointermove', (event) => {
+        if (moveWheelGesture('pointer', event.pointerId, event.clientX, event.clientY)) event.preventDefault();
+    });
+    keyboard.addEventListener('pointerup', (event) => {
+        if (endWheelGesture('pointer', event.pointerId, false)) return;
+        finishPress();
+    });
+    keyboard.addEventListener('pointercancel', (event) => {
+        if (endWheelGesture('pointer', event.pointerId, true)) return;
+        finishPress();
+    });
+    keyboard.addEventListener('touchmove', (event) => {
+        const touch = event.changedTouches[0];
+        if (touch && moveWheelGesture('touch', touch.identifier, touch.clientX, touch.clientY)) event.preventDefault();
+    }, { passive: false });
     keyboard.addEventListener('touchend', (event) => {
+        const touch = event.changedTouches[0];
+        if (touch) endWheelGesture('touch', touch.identifier, false);
         if (event.touches.length === 0) finishPress();
     });
-    keyboard.addEventListener('touchcancel', finishPress);
+    keyboard.addEventListener('touchcancel', (event) => {
+        const touch = event.changedTouches[0];
+        if (touch) endWheelGesture('touch', touch.identifier, true);
+        finishPress();
+    });
     keyboard.addEventListener('contextmenu', (event) => event.preventDefault());
     keyboard.addEventListener('touchstart', (event) => {
         if (!isMobileCli()) return;
@@ -1371,6 +1497,11 @@ function bindMobileKeyboard() {
         const firstTouch = event.changedTouches[0];
         if (firstTouch && isSameTap('touch', firstTouch.clientX, firstTouch.clientY)) return;
         const commandButton = event.target.closest ? event.target.closest('[data-command], [data-wheel-action]') : null;
+        const onWheel = event.target.closest ? event.target.closest('.mobile-command-wheel') : null;
+        if (onWheel && firstTouch
+                && startWheelGesture('touch', firstTouch.identifier, firstTouch.clientX, firstTouch.clientY, commandButton)) {
+            return;
+        }
         if (commandButton && keyboard.contains(commandButton)) {
             lastPointerInput = Date.now();
             pressCommand(commandButton);
@@ -1385,6 +1516,7 @@ function bindMobileKeyboard() {
     }, { passive: false });
 
     keyboard.addEventListener('click', (event) => {
+        if (Date.now() < suppressWheelClickUntil) return;
         if (isSameTap('click', event.clientX || 0, event.clientY || 0)) return;
         const clicked = event.target.closest ? event.target.closest('[data-command], [data-wheel-action], [data-key]') : null;
         if (clicked && clicked.getAttribute('data-wheel-action') === 'menu-cycle') {
@@ -1407,8 +1539,14 @@ function bindMobileKeyboard() {
         finishPress();
     });
 
-    window.addEventListener('pointerup', finishPress);
-    window.addEventListener('pointercancel', finishPress);
+    window.addEventListener('pointerup', (event) => {
+        if (endWheelGesture('pointer', event.pointerId, false)) return;
+        finishPress();
+    });
+    window.addEventListener('pointercancel', (event) => {
+        if (endWheelGesture('pointer', event.pointerId, true)) return;
+        finishPress();
+    });
 }
 
 bindMobileKeyboard();

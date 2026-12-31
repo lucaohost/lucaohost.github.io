@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.14.0 - 2026-12-31
+
+### Added
+- On a phone, dragging a finger around the outer ring of the click wheel, outside the center button, spins through the command pages like the real MP4 wheel. Every 45 degrees of travel swaps the left, right and bottom commands, clockwise forward and counterclockwise back, wrapping around to the classic wheel. A plain tap still runs its command, and spinning never fires the command the finger landed on.
+
 ## 2.13.0 - 2026-12-31
 
 ### Changed

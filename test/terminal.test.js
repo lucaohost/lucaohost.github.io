@@ -737,9 +737,10 @@ test('changelog renders versions, sections, and items', async () => {
 test('the changelog records list playback and single-song changes', () => {
     const changelog = fs.readFileSync(path.join(root, 'changelog.md'), 'utf8');
     const top = changelog.split(/^## /m)[1];
-    assert.match(top, /^2\.13\.0 - 2026-12-31/);
-    assert.match(top, /more commands.*gone/);
-    assert.match(top, /MENU.*cycles/);
+    assert.match(top, /^2\.14\.0 - 2026-12-31/);
+    assert.match(top, /dragging a finger around the outer ring/);
+    assert.match(changelog, /more commands.*gone/);
+    assert.match(changelog, /MENU.*cycles/);
     assert.match(changelog, /logged@bash/);
     assert.match(changelog, /volume bar/);
     assert.match(changelog, /natural key proportions/);
@@ -2121,5 +2122,88 @@ test('the MP4 wheel menu, volume bar and song history work', async () => {
         assert.equal(wheel.dataset.volume, '100');
         panel.querySelector('[data-wheel-action="volume"]').click();
         assert.equal(wheel.dataset.volumeMode, 'off');
+    });
+});
+
+test('dragging around the outer ring spins the wheel pages', async () => {
+    await withPage({}, async (page) => {
+        usePhone(page);
+        page.window.installMobileInput();
+        const panel = page.document.getElementById('mobile-keyboard');
+        const wheel = panel.querySelector('.mobile-command-wheel');
+        // Wheel sits at 50..350 on both axes, center 200,200.
+        wheel.getBoundingClientRect = () => ({
+            left: 50, top: 50, right: 350, bottom: 350, width: 300, height: 300, x: 50, y: 50
+        });
+        const visible = () => [...panel.querySelectorAll('.mobile-command:not([hidden])')]
+            .map((button) => button.dataset.wheelAction || button.dataset.command);
+        const pointer = (type, angleDeg, radius) => {
+            const angle = angleDeg * Math.PI / 180;
+            const r = radius == null ? 120 : radius;
+            const event = new page.window.PointerEvent(type, { bubbles: true, cancelable: true });
+            Object.defineProperty(event, 'clientX', { value: 200 + r * Math.cos(angle) });
+            Object.defineProperty(event, 'clientY', { value: 200 + r * Math.sin(angle) });
+            Object.defineProperty(event, 'button', { value: 0 });
+            Object.defineProperty(event, 'pointerId', { value: 7 });
+            return event;
+        };
+        const spin = (fromDeg, toDeg, target) => {
+            const el = target || wheel;
+            el.dispatchEvent(pointer('pointerdown', fromDeg));
+            const steps = Math.max(2, Math.round(Math.abs(toDeg - fromDeg) / 10));
+            for (let i = 1; i <= steps; i++) {
+                el.dispatchEvent(pointer('pointermove', fromDeg + (toDeg - fromDeg) * i / steps));
+            }
+            el.dispatchEvent(pointer('pointerup', toDeg));
+        };
+
+        assert.deepEqual(visible(), ['menu-cycle', 'next', 'volume', 'previous']);
+        // Clockwise 90 degrees from the top: two 45 degree steps forward,
+        // and the MENU command under the starting finger never fires.
+        spin(-90, 0, panel.querySelector('[data-wheel-action="menu-cycle"]'));
+        assert.equal(wheel.dataset.wheelPage, '2');
+        assert.deepEqual(visible(), ['menu-cycle', 'whoami', 'rick', 'social']);
+        assert.equal(wheel.classList.contains('is-spinning'), false);
+        // The ghost click after the drag must not run a command.
+        panel.querySelector('[data-command="rick"]').click();
+        assert.equal(output(page).querySelector('.rickGif'), null);
+        await delay(750);
+
+        // Counterclockwise 45 degrees goes one page back.
+        spin(0, -45);
+        assert.equal(wheel.dataset.wheelPage, '1');
+        assert.deepEqual(visible(), ['menu-cycle', 'list', 'liked', 'music song']);
+        await delay(750);
+
+        // A full clockwise turn is eight steps, wrapping past the last page.
+        spin(-90, 270);
+        assert.equal(wheel.dataset.wheelPage, '2');
+        await delay(750);
+
+        // A short drag under the step threshold changes nothing and does
+        // not fire the command it started on.
+        spin(-90, -65, panel.querySelector('[data-wheel-action="menu-cycle"]'));
+        assert.equal(wheel.dataset.wheelPage, '2');
+        await delay(750);
+
+        // A plain tap on the ring still runs its command on release.
+        const menu = panel.querySelector('[data-wheel-action="menu-cycle"]');
+        menu.dispatchEvent(pointer('pointerdown', -90));
+        assert.equal(wheel.dataset.wheelPage, '2');
+        menu.dispatchEvent(pointer('pointerup', -90));
+        assert.equal(wheel.dataset.wheelPage, '3');
+        await delay(750);
+
+        // Starting on the center never spins, however far the finger goes.
+        const center = panel.querySelector('.mobile-command-center');
+        center.dispatchEvent(pointer('pointerdown', -90, 10));
+        center.dispatchEvent(pointer('pointermove', 0, 120));
+        center.dispatchEvent(pointer('pointermove', 90, 120));
+        center.dispatchEvent(pointer('pointerup', 90, 120));
+        assert.equal(wheel.dataset.wheelPage, '3');
+        await delay(80);
+
+        const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
+        assert.match(css, /\.mobile-command-wheel \{[^}]*touch-action: none/);
     });
 });
