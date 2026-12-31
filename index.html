@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-title" content="lucaohost">
     <title>lucaohost</title>
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="styles.css?v=20261230-2">
+    <link rel="stylesheet" href="styles.css?v=20261230-3">
     <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="images/favicon.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="images/icon-192.png">
@@ -47,30 +47,31 @@
         </div>
     </div>
     <div class="mobile-keyboard" id="mobile-keyboard" data-mode="commands">
-        <div class="mobile-command-wheel" aria-label="Commands">
-            <button type="button" class="mobile-command ring-out" data-command="whoami" style="--a:-90deg">whoami</button>
-            <button type="button" class="mobile-command ring-out" data-command="lucaohost" style="--a:-60deg">lucaohost</button>
-            <button type="button" class="mobile-command ring-out" data-command="social" style="--a:-30deg">social</button>
-            <button type="button" class="mobile-command ring-out" data-command="share" style="--a:0deg">share</button>
-            <button type="button" class="mobile-command ring-out" data-command="install" style="--a:30deg">install</button>
-            <button type="button" class="mobile-command ring-out" data-command="changelog" style="--a:60deg">changelog</button>
-            <button type="button" class="mobile-command ring-out" data-command="rick" style="--a:90deg">rick</button>
-            <button type="button" class="mobile-command ring-out" data-command="tgif" style="--a:120deg">tgif</button>
-            <button type="button" class="mobile-command ring-out" data-command="kali" style="--a:150deg">kali</button>
-            <button type="button" class="mobile-command ring-out" data-command="snooker" style="--a:180deg">snooker</button>
-            <button type="button" class="mobile-command ring-out" data-command="logout" style="--a:210deg">logout</button>
-            <button type="button" class="mobile-command ring-out" data-command="exit" style="--a:240deg">exit</button>
-            <button type="button" class="mobile-command ring-in" data-command="music song" style="--a:-60deg">music song</button>
-            <button type="button" class="mobile-command ring-in" data-command="list" style="--a:0deg">list</button>
-            <button type="button" class="mobile-command ring-in" data-command="liked" style="--a:60deg">liked</button>
-            <button type="button" class="mobile-command ring-in" data-command="help" style="--a:120deg">help</button>
-            <button type="button" class="mobile-command ring-in" data-command="login" style="--a:180deg">login</button>
-            <button type="button" class="mobile-command ring-in" data-command="clear" style="--a:240deg">clear</button>
+        <div class="mobile-command-wheel" aria-label="Commands" data-wheel-page="0">
+            <button type="button" class="mobile-command pos-top" data-command="music song" data-wheel-page="0">music song</button>
+            <button type="button" class="mobile-command pos-right" data-command="list" data-wheel-page="0">list</button>
+            <button type="button" class="mobile-command pos-bottom" data-command="liked" data-wheel-page="0">liked</button>
+            <button type="button" class="mobile-command pos-left" data-command="login" data-wheel-page="0">login</button>
+            <button type="button" class="mobile-command pos-top" data-command="whoami" data-wheel-page="1" hidden>whoami</button>
+            <button type="button" class="mobile-command pos-right" data-command="social" data-wheel-page="1" hidden>social</button>
+            <button type="button" class="mobile-command pos-bottom" data-command="rick" data-wheel-page="1" hidden>rick</button>
+            <button type="button" class="mobile-command pos-left" data-command="kali" data-wheel-page="1" hidden>kali</button>
+            <button type="button" class="mobile-command pos-top" data-command="help" data-wheel-page="2" hidden>help</button>
+            <button type="button" class="mobile-command pos-right" data-command="clear" data-wheel-page="2" hidden>clear</button>
+            <button type="button" class="mobile-command pos-bottom" data-command="changelog" data-wheel-page="2" hidden>changelog</button>
+            <button type="button" class="mobile-command pos-left" data-command="snooker" data-wheel-page="2" hidden>snooker</button>
+            <button type="button" class="mobile-command pos-top" data-command="lucaohost" data-wheel-page="3" hidden>lucaohost</button>
+            <button type="button" class="mobile-command pos-right" data-command="share" data-wheel-page="3" hidden>share</button>
+            <button type="button" class="mobile-command pos-bottom" data-command="install" data-wheel-page="3" hidden>install</button>
+            <button type="button" class="mobile-command pos-left" data-command="tgif" data-wheel-page="3" hidden>tgif</button>
+            <button type="button" class="mobile-command pos-top" data-command="logout" data-wheel-page="4" hidden>logout</button>
+            <button type="button" class="mobile-command pos-left" data-command="exit" data-wheel-page="4" hidden>exit</button>
             <button type="button" class="mobile-command-center" data-command="music" aria-label="music">
                 <span class="mobile-command-note" aria-hidden="true">&#9835;</span>
                 <span>music</span>
             </button>
         </div>
+        <button type="button" class="mobile-wheel-more" data-wheel-next aria-label="More commands">more commands <span class="mobile-wheel-dots" aria-hidden="true">&#9679;&#9675;&#9675;&#9675;&#9675;</span></button>
         <div class="mobile-keyboard-keys">
         <div class="mobile-keyboard-row">
             <button type="button" data-key="q" data-letter="q">q</button>
@@ -124,7 +125,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
     <script src="session.js?v=20261001-2"></script>
     <script src="songs.js"></script>
-    <script src="scripts.js?v=20261230-2"></script>
+    <script src="scripts.js?v=20261230-3"></script>
     <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
 </body>
 </html>

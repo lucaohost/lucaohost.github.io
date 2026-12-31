@@ -722,8 +722,8 @@ test('changelog renders versions, sections, and items', async () => {
 test('the changelog records list playback and single-song changes', () => {
     const changelog = fs.readFileSync(path.join(root, 'changelog.md'), 'utf8');
     const top = changelog.split(/^## /m)[1];
-    assert.match(top, /^2\.10\.1 - 2026-12-30/);
-    assert.match(top, /command wheel/);
+    assert.match(top, /^2\.11\.0 - 2026-12-30/);
+    assert.match(top, /click wheel/);
     assert.match(changelog, /2\.9\.0 - 2026-10-04/);
     assert.match(changelog, /command name/);
     assert.match(changelog, /snooker icon/);
@@ -1911,12 +1911,16 @@ test('the phone opens on the command wheel and typing brings the keys back', asy
         assert.equal(panel.querySelector('.mobile-command-center').dataset.command, 'music');
         const around = [...panel.querySelectorAll('.mobile-command')].map((button) => button.dataset.command);
         assert.equal(around.length, 18);
-        assert.equal(panel.querySelectorAll('.mobile-command.ring-out').length, 12);
-        assert.equal(panel.querySelectorAll('.mobile-command.ring-in').length, 6);
         assert.ok(around.includes('login'));
         assert.ok(around.includes('music song'));
+        const visible = () => [...panel.querySelectorAll('.mobile-command:not([hidden])')].map((button) => button.dataset.command);
+        assert.deepEqual(visible(), ['music song', 'list', 'liked', 'login']);
+        panel.querySelector('[data-wheel-next]').click();
+        assert.deepEqual(visible(), ['whoami', 'social', 'rick', 'kali']);
+        for (let i = 0; i < 4; i++) panel.querySelector('[data-wheel-next]').click();
+        assert.deepEqual(visible(), ['music song', 'list', 'liked', 'login']);
         const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
-        assert.equal(/\.mobile-command-wheel \{[^}]*radial-gradient/.test(css), false);
+        assert.match(css, /\.mobile-command-wheel \{[^}]*border-radius: 50%/);
         assert.match(css, /\.output img\.rickGif \{[^}]*width: min\(60vw, 230px\)/);
 
         panel.querySelector('.mobile-command[data-command="login"]').click();
@@ -1953,5 +1957,25 @@ test('the phone opens on the command wheel and typing brings the keys back', asy
         assert.equal(panel.dataset.mode, 'commands');
         assert.equal(page.document.getElementById('input').value, '');
         assert.match(output(page).textContent, /Music search cancelled/);
+
+        // One real tap fires pointerdown, touchstart and click. After the
+        // panel swaps to keys, the later events must not press a key.
+        await delay(50);
+        const songButton = panel.querySelector('.mobile-command[data-command="music song"]');
+        const tap = (type) => {
+            const event = new page.window.PointerEvent(type, { bubbles: true, cancelable: true });
+            Object.defineProperty(event, 'clientX', { value: 220 });
+            Object.defineProperty(event, 'clientY', { value: 500 });
+            Object.defineProperty(event, 'button', { value: 0 });
+            return event;
+        };
+        songButton.dispatchEvent(tap('pointerdown'));
+        assert.equal(panel.dataset.mode, 'keys');
+        const backButton = page.document.querySelector('#mobile-keyboard button[data-key="commands"]');
+        backButton.dispatchEvent(touchEvent(page, 'touchstart', 222, 502));
+        backButton.dispatchEvent(tap('click'));
+        assert.equal(panel.dataset.mode, 'keys');
+        assert.equal(page.document.getElementById('input').value, 'music ');
+        assert.equal((output(page).textContent.match(/Music search cancelled/g) || []).length, 1);
     });
 });

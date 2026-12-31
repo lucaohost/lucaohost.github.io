@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.11.0 - 2026-12-30
+
+### Changed
+- On a phone, the terminal sits in a black MP4-style frame and the commands live on a big white click wheel under it, with `music` always in the center and four main commands around it. A `more commands` button swaps the commands around the wheel.
+
+### Fixed
+- On a phone, tapping `music song` no longer cancels itself. The extra touch and click events from the same tap are ignored after the keyboard opens, so it stays ready for the song name.
+
 ## 2.10.1 - 2026-12-30
 
 ### Fixed
