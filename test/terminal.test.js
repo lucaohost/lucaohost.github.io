@@ -743,8 +743,9 @@ test('changelog renders versions, sections, and items', async () => {
 test('the changelog records list playback and single-song changes', () => {
     const changelog = fs.readFileSync(path.join(root, 'changelog.md'), 'utf8');
     const top = changelog.split(/^## /m)[1];
-    assert.match(top, /^2\.15\.14 - 2026-12-31/);
-    assert.match(top, /VOL.*highlighted system joke.*volume button is just 4fun.*phone still owns the real volume.*winking/);
+    assert.match(top, /^2\.15\.15 - 2026-12-31/);
+    assert.match(top, /previous music.*next music.*walk the randomized songs stack.*without removing/);
+    assert.match(changelog, /VOL.*highlighted system joke.*volume button is just 4fun.*phone still owns the real volume.*winking/);
     assert.match(changelog, /previous, next and play and pause icons on the click wheel are about 30% smaller again/);
     assert.match(changelog, /play triangle and pause bars in the center still sitting close together/);
     assert.match(changelog, /previous, next and play and pause icons on the click wheel are finally big/);
@@ -1276,7 +1277,7 @@ test('list after music leaves the song that is already playing', async () => {
     }
 });
 
-test('list still starts the first song when music is not already playing it', async () => {
+test('list starts the first song only when the current song is outside the stack', async () => {
     await withPage({ catalog: tracks(['a', 'b', 'c']), played: playedSongs(['a', 'b', 'c']) }, async (page) => {
         await runCommand(page, 'list');
         assert.equal(output(page).querySelector('.musicList .spotifyHost').dataset.autoplay, '1');
@@ -1297,9 +1298,9 @@ test('list still starts the first song when music is not already playing it', as
         await hear(page, output(page).querySelector('.musicPlay .spotifyHost').dataset.spotifyUri);
         await runCommand(page, 'list');
         const listHost = output(page).querySelector('.musicList .spotifyHost');
-        assert.equal(listHost.dataset.spotifyUri, 'spotify:track:b');
-        assert.equal(listHost.dataset.autoplay, '1');
-        assert.equal(page.api.created[0].paused, true);
+        assert.equal(listHost.dataset.spotifyUri, 'spotify:track:a');
+        assert.equal(listHost.hasAttribute('data-autoplay'), false);
+        assert.equal(page.api.created[0].paused, false);
     });
 });
 
@@ -1688,10 +1689,9 @@ test('list reads the stack from the top down', async () => {
     });
 });
 
-test('previous music consumes the top of the previous randomized songs stack', async () => {
+test('previous and next music walk the randomized stack without consuming it', async () => {
     await withPage({
-        persistStack: true,
-        catalog: tracks(['a', 'b', 'c']),
+        catalog: tracks(['a', 'b', 'c', 'd']),
         played: {
             tracks: {
                 a: { name: 'Song a', artist: 'Artist a', playedOn: '2026-09-01', seq: 50 },
@@ -1699,21 +1699,58 @@ test('previous music consumes the top of the previous randomized songs stack', a
                 c: { name: 'Song c', artist: 'Artist c', playedOn: '2026-09-03', seq: 9 }
             },
             stack: ['b', 'c', 'a'],
-            cycle: {},
+            cycle: { b: 1, c: 1, a: 1 },
             generation: 1
         }
     }, async (page) => {
+        const lastUri = () => {
+            const hosts = [...output(page).querySelectorAll('.spotifyHost')];
+            return hosts[hosts.length - 1].dataset.spotifyUri;
+        };
+        const listNames = () => {
+            const lists = [...output(page).querySelectorAll('.musicList')];
+            return [...lists[lists.length - 1].querySelectorAll('.trackName')].map((node) => node.textContent);
+        };
+
         await runCommand(page, 'previous music');
         await delay(30);
         assert.match(output(page).textContent, /Previous Song/); assert.doesNotMatch(output(page).textContent, /Previous Song:/);
-        const hosts = [...output(page).querySelectorAll('.spotifyHost')];
-        assert.equal(hosts[hosts.length - 1].dataset.spotifyUri, 'spotify:track:b');
-        const stackPut = page.fetches.find((entry) => entry.method === 'PUT' && entry.href.includes('visitorMusic/stack.json'));
-        assert.ok(stackPut);
-        assert.deepEqual(JSON.parse(stackPut.body), ['c', 'a']);
+        assert.equal(lastUri(), 'spotify:track:b');
+        assert.equal(page.fetches.some((entry) => entry.method === 'PUT' && entry.href.includes('visitorMusic/stack.json')), false);
+
         await runCommand(page, 'list');
-        const names = [...output(page).querySelectorAll('.musicList .trackName')].map((node) => node.textContent);
-        assert.deepEqual(names, ['Song c', 'Song a']);
+        assert.deepEqual(listNames(), ['Song b', 'Song c', 'Song a']);
+
+        await runCommand(page, 'previous music');
+        assert.equal(lastUri(), 'spotify:track:c');
+        await runCommand(page, 'list');
+        assert.deepEqual(listNames(), ['Song b', 'Song c', 'Song a']);
+        assert.equal(lastUri(), 'spotify:track:b');
+        const listHosts = [...output(page).querySelectorAll('.musicList .spotifyHost')];
+        assert.equal(listHosts[listHosts.length - 1].hasAttribute('data-autoplay'), false);
+        const lists = [...output(page).querySelectorAll('.musicList')];
+        assert.equal(lists[lists.length - 1].querySelector('.trackRow.is-current .trackName').textContent, 'Song c');
+
+        await runCommand(page, 'previous music');
+        assert.equal(lastUri(), 'spotify:track:a');
+        await runCommand(page, 'previous music');
+        assert.match(output(page).textContent, /No previous song yet\./);
+        assert.equal(lastUri(), 'spotify:track:a');
+
+        await runCommand(page, 'next music');
+        assert.equal(lastUri(), 'spotify:track:c');
+        await runCommand(page, 'next music');
+        assert.equal(lastUri(), 'spotify:track:b');
+
+        await runCommand(page, 'next music');
+        await delay(30);
+        assert.equal(lastUri(), 'spotify:track:d');
+        await runCommand(page, 'list');
+        assert.deepEqual(listNames(), ['Song d', 'Song b', 'Song c', 'Song a']);
+        await runCommand(page, 'previous music');
+        assert.equal(lastUri(), 'spotify:track:b');
+        await runCommand(page, 'next music');
+        assert.equal(lastUri(), 'spotify:track:d');
     });
 });
 

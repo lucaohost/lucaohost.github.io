@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.15.15 - 2026-12-31
+
+### Fixed
+- `previous music` and `next music` now walk the randomized songs stack shown by `list` without removing songs from it. Previous goes to the older song below, next returns to the newer song above, and only next at the top randomizes a new song onto the top. Calling `list` between them keeps the current place in the stack.
+
 ## 2.15.14 - 2026-12-31
 
 ### Changed

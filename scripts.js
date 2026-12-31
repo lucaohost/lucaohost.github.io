@@ -1643,6 +1643,11 @@ var musicReadTicket = 0;
 function musicStoreUrl() {
     const url = (typeof SiteSession !== 'undefined' && SiteSession.isOperator()) ? PLAYED_MUSIC_URL : VISITOR_MUSIC_URL;
     if (musicStoreKey !== url) {
+        if (musicStoreKey) {
+            currentMusicId = '';
+            playbackHistory = [];
+            playbackHistoryIndex = -1;
+        }
         musicStoreKey = url;
         playedMusicState = null;
         musicReadTicket++;
@@ -1656,6 +1661,9 @@ function rememberMusicStore() {
     if (musicStoreKey !== url) {
         musicStoreKey = '';
         playedMusicState = null;
+        currentMusicId = '';
+        playbackHistory = [];
+        playbackHistoryIndex = -1;
         musicReadTicket++;
     }
 }
@@ -1671,8 +1679,10 @@ var spotifyToken = null;
 var spotifyTokenPromise = null;
 var trackSearchCache = new Map();
 
+var currentMusicId = '';
 var playbackHistory = [];
 var playbackHistoryIndex = -1;
+var musicNavigationQueue = Promise.resolve();
 var siteVolume = 1;
 try {
     const savedVolume = Number(localStorage.getItem('siteVolume'));
@@ -1681,10 +1691,16 @@ try {
 
 function rememberPlayback(uri) {
     if (!uri || uri.indexOf('spotify:track:') !== 0) return;
+    currentMusicId = trackIdFrom(uri);
     if (playbackHistoryIndex >= 0 && sameTrackUri(playbackHistory[playbackHistoryIndex], uri)) return;
     playbackHistory = playbackHistory.slice(0, playbackHistoryIndex + 1);
     playbackHistory.push(uri);
     playbackHistoryIndex = playbackHistory.length - 1;
+}
+
+function playStackTrack(id, heading) {
+    rememberPlayback('spotify:track:' + id);
+    playHistoryTrack('spotify:track:' + id, heading);
 }
 
 function playHistoryTrack(uri, heading) {
@@ -1701,33 +1717,55 @@ function playHistoryTrack(uri, heading) {
     scrollCliToEnd();
 }
 
-async function playPreviousMusic() {
-    const currentUri = playbackHistoryIndex >= 0 ? playbackHistory[playbackHistoryIndex] : '';
-    const currentId = currentUri ? trackIdFrom(currentUri) : '';
-    const state = await readPlayedMusic(false);
-    const ids = fullStack(state);
-    if (ids.length && currentId && ids[0] === currentId) ids.shift();
-    if (!ids.length) {
-        if (playbackHistoryIndex <= 0) return 'No previous song yet.';
-        playbackHistoryIndex -= 1;
-        playHistoryTrack(playbackHistory[playbackHistoryIndex], 'Previous Song');
-        return;
-    }
-    const trackId = ids.shift();
-    state.stack = ids;
-    writeMusicJson((state.storeUrl || musicStoreUrl()) + '/stack.json', 'PUT', ids.length ? ids : ['']).catch(function () {});
-    playbackHistory = ['spotify:track:' + trackId];
-    playbackHistoryIndex = 0;
-    playHistoryTrack(playbackHistory[0], 'Previous Song');
+function queueMusicNavigation(step) {
+    const run = musicNavigationQueue.then(step, step);
+    musicNavigationQueue = run.catch(function () {});
+    return run;
 }
 
-function playNextMusic() {
-    if (playbackHistoryIndex >= 0 && playbackHistoryIndex < playbackHistory.length - 1) {
+function playRandomLikedSong() {
+    return queueMusicNavigation(playRandomLikedSongNow);
+}
+
+async function navigateMusicStack(direction) {
+    const state = await readPlayedMusic(false);
+    const ids = fullStack(state);
+    const currentIndex = ids.indexOf(currentMusicId);
+    if (direction < 0) {
+        if (currentIndex >= 0) {
+            if (currentIndex + 1 >= ids.length) return 'No previous song yet.';
+            playStackTrack(ids[currentIndex + 1], 'Previous Song');
+            return;
+        }
+        if (playbackHistoryIndex > 0) {
+            playbackHistoryIndex -= 1;
+            currentMusicId = trackIdFrom(playbackHistory[playbackHistoryIndex]);
+            playHistoryTrack(playbackHistory[playbackHistoryIndex], 'Previous Song');
+            return;
+        }
+        if (!ids.length) return 'No previous song yet.';
+        playStackTrack(ids[0], 'Previous Song');
+        return;
+    }
+    if (currentIndex > 0) {
+        playStackTrack(ids[currentIndex - 1], 'Next Song');
+        return;
+    }
+    if (currentIndex < 0 && playbackHistoryIndex >= 0 && playbackHistoryIndex < playbackHistory.length - 1) {
         playbackHistoryIndex += 1;
+        currentMusicId = trackIdFrom(playbackHistory[playbackHistoryIndex]);
         playHistoryTrack(playbackHistory[playbackHistoryIndex], 'Next Song');
         return;
     }
-    return playRandomLikedSong();
+    return playRandomLikedSongNow();
+}
+
+function playPreviousMusic() {
+    return queueMusicNavigation(function () { return navigateMusicStack(-1); });
+}
+
+function playNextMusic() {
+    return queueMusicNavigation(function () { return navigateMusicStack(1); });
 }
 
 function applySiteVolume() {
@@ -2079,7 +2117,7 @@ function endSlowCommandWait(wait) {
     unlockPlaybackScroll();
 }
 
-async function playRandomLikedSong() {
+async function playRandomLikedSongNow() {
     pauseEveryPlayer();
     const slot = document.createElement('div');
     slot.innerHTML = '<div class="commandMessage">Random Liked Song</div>';
@@ -2851,6 +2889,7 @@ function emptyPlayedState() {
 async function readPlayedMusic(force, attempt) {
     const url = musicStoreUrl();
     if (playedMusicState && playedMusicState.storeUrl === url && !force) return playedMusicState;
+    const cached = playedMusicState && playedMusicState.storeUrl === url ? playedMusicState : null;
     const ticket = ++musicReadTicket;
     const state = emptyPlayedState();
     state.storeUrl = url;
@@ -2879,6 +2918,25 @@ async function readPlayedMusic(force, attempt) {
         return readPlayedMusic(true, (attempt || 0) + 1);
     }
     overlayLocalPlays(state);
+    if (cached) {
+        Object.keys(cached.tracks || {}).forEach(function (id) {
+            const local = cached.tracks[id];
+            const fetched = state.tracks[id];
+            if (!fetched || (local.seq || 0) >= (fetched.seq || 0)) {
+                state.tracks[id] = local;
+                if (cached.cycle && cached.cycle[id] !== undefined) state.cycle[id] = cached.cycle[id];
+            }
+        });
+        state.generation = Math.max(state.generation || 1, cached.generation || 1);
+        const cachedStack = stackList(cached);
+        if (cachedStack.length) {
+            const merged = cachedStack.filter(function (id) { return state.tracks[id]; });
+            stackList(state).forEach(function (id) {
+                if (merged.indexOf(id) === -1 && state.tracks[id]) merged.push(id);
+            });
+            state.stack = merged;
+        }
+    }
     playedMusicState = state;
     removed.forEach(function (id) { deletePlayedKey(url, id); });
     return state;
@@ -3042,10 +3100,11 @@ function markupPlayedList(state, total) {
     const totalLabel = total ? String(total) : '?';
     const heading = '<div class="trackHeading"><span>Previews randomized songs</span><span class="trackCount">' + rows.length + '/' + escapeHtml(totalLabel) + '</span></div>';
     if (!rows.length) return '<div class="musicList trackBlock">' + heading + '<p class="trackEmpty">None yet.</p></div>';
-    const keepCurrent = currentMusicTrackId() === rows[0].id;
+    const currentIndex = rows.findIndex(function (row) { return row.id === currentMusicId; });
+    const keepCurrent = currentIndex >= 0;
     if (!keepCurrent) pauseEveryPlayer();
     const items = rows.map(function (row, index) {
-        return trackRowMarkup(row, index === 0, row.playedOn || '');
+        return trackRowMarkup(row, index === (keepCurrent ? currentIndex : 0), row.playedOn || '');
     }).join('');
     return '<div class="musicList trackBlock">' + heading + '<div class="musicPlay">' + spotifyHostMarkup('spotify:track:' + rows[0].id, !keepCurrent) + playRailMarkup(rows[0].id, false) + '</div><ol class="trackList">' + items + '</ol></div>';
 }
@@ -3091,6 +3150,7 @@ async function clearPlayedMusic() {
     const response = await fetch(await firebaseJsonUrl(PLAYED_MUSIC_URL), { method: 'DELETE' });
     if (!response.ok) return "Couldn't clear the previews randomized songs.";
     playedMusicState = emptyPlayedState();
+    if (musicStoreKey === PLAYED_MUSIC_URL) currentMusicId = '';
     localStorage.removeItem('playedPositions');
     localStorage.removeItem('playedPositions:lucas');
     return 'Previews randomized songs cleared.';
@@ -3103,7 +3163,10 @@ async function clearVisitorMusic() {
     const response = await fetch(await firebaseJsonUrl(VISITOR_MUSIC_URL), { method: 'DELETE' });
     if (!response.ok) return "Couldn't clear visitor previews randomized songs.";
     localStorage.removeItem('playedPositions:visitor');
-    if (musicStoreKey === VISITOR_MUSIC_URL) playedMusicState = emptyPlayedState();
+    if (musicStoreKey === VISITOR_MUSIC_URL) {
+        playedMusicState = emptyPlayedState();
+        currentMusicId = '';
+    }
     return 'Visitor previews randomized songs cleared.';
 }
 
