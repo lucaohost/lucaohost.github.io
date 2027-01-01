@@ -743,8 +743,10 @@ test('changelog renders versions, sections, and items', async () => {
 test('the changelog records list playback and single-song changes', () => {
     const changelog = fs.readFileSync(path.join(root, 'changelog.md'), 'utf8');
     const top = changelog.split(/^## /m)[1];
-    assert.match(top, /^2\.15\.15 - 2026-12-31/);
-    assert.match(top, /previous music.*next music.*walk the randomized songs stack.*without removing/);
+    assert.match(top, /^2\.15\.16 - 2027-01-01/);
+    assert.match(top, /list.*right side.*liked.*left.*music song.*bottom/);
+    assert.match(top, /login.*left.*clear.*right.*tgif.*bottom/);
+    assert.match(changelog, /previous music.*next music.*walk the randomized songs stack.*without removing/);
     assert.match(changelog, /VOL.*highlighted system joke.*volume button is just 4fun.*phone still owns the real volume.*winking/);
     assert.match(changelog, /previous, next and play and pause icons on the click wheel are about 30% smaller again/);
     assert.match(changelog, /play triangle and pause bars in the center still sitting close together/);
@@ -2070,8 +2072,14 @@ test('the phone opens on the command wheel and typing brings the keys back', asy
         assert.equal(playIcon.getAttribute('viewBox'), '0 0 34 20');
         assert.deepEqual([...playIcon.querySelectorAll('rect')].map((rect) => rect.getAttribute('x')), ['20', '29']);
         panel.querySelector('[data-wheel-action="menu-cycle"]').click();
-        assert.deepEqual(visible(), ['menu-cycle', 'list', 'liked', 'music song']);
-        for (let i = 0; i < 6; i++) panel.querySelector('[data-wheel-action="menu-cycle"]').click();
+        assert.deepEqual(visible(), ['menu-cycle', 'liked', 'list', 'music song']);
+        assert.equal(panel.querySelector('.mobile-command[data-command="list"][data-wheel-page="1"]').classList.contains('pos-right'), true);
+        panel.querySelector('[data-wheel-action="menu-cycle"]').click();
+        assert.deepEqual(visible(), ['menu-cycle', 'login', 'clear', 'tgif']);
+        assert.equal(panel.querySelector('.mobile-command[data-command="login"][data-wheel-page="2"]').classList.contains('pos-left'), true);
+        assert.equal(panel.querySelector('.mobile-command[data-command="clear"][data-wheel-page="2"]').classList.contains('pos-right'), true);
+        assert.equal(panel.querySelector('.mobile-command[data-command="tgif"][data-wheel-page="2"]').classList.contains('pos-bottom'), true);
+        for (let i = 0; i < 5; i++) panel.querySelector('[data-wheel-action="menu-cycle"]').click();
         assert.deepEqual(visible(), ['menu-cycle', 'next', 'volume', 'previous']);
         const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
         assert.match(css, /\.mobile-command-wheel \{[^}]*border-radius: 50%/);
@@ -2248,11 +2256,12 @@ test('dragging around the outer ring spins the wheel pages', async () => {
         // never fires.
         spin(-90, 0, panel.querySelector('[data-wheel-action="menu-cycle"]'));
         assert.equal(wheel.dataset.wheelPage, '1');
-        assert.deepEqual(visible(), ['menu-cycle', 'list', 'liked', 'music song']);
+        assert.deepEqual(visible(), ['menu-cycle', 'liked', 'list', 'music song']);
+        assert.equal(panel.querySelector('.mobile-command[data-command="list"][data-wheel-page="1"]').classList.contains('pos-right'), true);
         assert.equal(wheel.classList.contains('is-spinning'), false);
         assert.equal(wheel.dataset.activeQuadrant, undefined);
         // The ghost click after the drag must not run a command.
-        panel.querySelector('[data-command="rick"]').click();
+        panel.querySelector('.mobile-command[data-command="list"]').click();
         assert.equal(output(page).querySelector('.rickGif'), null);
         await delay(750);
 

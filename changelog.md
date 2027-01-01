@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.15.16 - 2027-01-01
+
+### Changed
+- On the phone click wheel, `list` moved to the right side of its page, with `liked` on the left and `music song` still at the bottom. The next page now has `login` on the left, `clear` on the right and `tgif` at the bottom.
+
 ## 2.15.15 - 2026-12-31
 
 ### Fixed
